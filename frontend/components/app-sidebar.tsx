@@ -64,7 +64,7 @@ const serverGroupItems: SidebarItemDef[] = [
     url: "/panel/map",
     icon: MapIcon,
     condition: ({ map }) => map,
-    excludedServerTypes: ["Pumpkin"]
+    excludedServerTypes: ["Pumpkin", "Velocity"]
   }
 ];
 
@@ -72,7 +72,8 @@ const managementGroupItems: SidebarItemDef[] = [
   {
     name: $("sidebar.management.saves"),
     url: "/panel/saves",
-    icon: Earth
+    icon: Earth,
+    excludedServerTypes: ["Velocity"]
   },
   {
     name: $("sidebar.management.players"),
@@ -82,7 +83,8 @@ const managementGroupItems: SidebarItemDef[] = [
   {
     name: $("sidebar.management.gamerules"),
     url: "/panel/gamerules",
-    icon: PencilRuler
+    icon: PencilRuler,
+    excludedServerTypes: ["Velocity"]
   },
   {
     name: $("sidebar.management.plugins"),
@@ -100,7 +102,7 @@ const managementGroupItems: SidebarItemDef[] = [
     url: "/panel/code-of-conduct",
     icon: HeartHandshake,
     condition: ({ version }) => compare(version, "1.21.9") >= 0,
-    excludedServerTypes: ["Pumpkin"]
+    excludedServerTypes: ["Pumpkin", "Velocity"]
   }
 ];
 
@@ -114,7 +116,7 @@ const configurationGroupItems: SidebarItemDef[] = [
     name: $("sidebar.config.paper-config"),
     url: "/panel/paper-config",
     icon: PaintBucket,
-    excludedServerTypes: ["Fabric", "Forge", "NeoForge", "Pumpkin"]
+    excludedServerTypes: ["Fabric", "Forge", "NeoForge", "Pumpkin", "Velocity"]
   },
   {
     name: "MCP",

@@ -18,6 +18,8 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { changeSettings, getSettings, type SettingsStorageType } from "@/lib/settings";
 import { BannedIpsDialog } from "./banned-ips-dialog";
 import { $ } from "@/lib/i18n";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 import { PlayersClient, type PlayerMoveData } from "@/lib/ws/players";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { useKeydown } from "@/hooks/use-keydown";
@@ -317,7 +319,11 @@ export default function Players() {
         <TabsContent value="player-list">
           <DataTable
             columns={playerColumns}
-            columnVisibility={{ isWhitelisted: isWhitelistEnabled }}
+            columnVisibility={{
+              isWhitelisted: isWhitelistEnabled,
+              gamemode: !isVelocity(serverType),
+              isOp: !isVelocity(serverType)
+            }}
             data={[
               ...nonBannedPlayers.filter(({ name, isOnline }) => name.toLowerCase().includes(searchString.toLowerCase()) && isOnline),
               ...nonBannedPlayers.filter(({ name, isOnline, isOp }) => name.toLowerCase().includes(searchString.toLowerCase()) && !isOnline && isOp),
@@ -331,6 +337,7 @@ export default function Players() {
         <TabsContent value="banned-list">
           <DataTable
             columns={bannedColumns}
+            columnVisibility={{ isOp: !isVelocity(serverType) }}
             data={bannedPlayers.filter(({ name }) => name.toLowerCase().includes(searchString.toLowerCase()))}
             pagination
             paginationQueryKey="banned-page"

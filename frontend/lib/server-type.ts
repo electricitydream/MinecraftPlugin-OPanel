@@ -9,6 +9,7 @@ export function platformIdToServerType(platformId: string): ServerType {
     case "folia": return "Folia";
     case "leaves": return "Leaves";
     case "pumpkin": return "Pumpkin";
+    case "velocity": return "Velocity";
     default: throw new Error("Unknown platform.");
   }
 }
@@ -23,4 +24,8 @@ export function isPaperSeries(serverType: ServerType): boolean {
 
 export function isPumpkin(serverType: ServerType): boolean {
   return serverType === "Pumpkin";
+}
+
+export function isVelocity(serverType: ServerType): boolean {
+  return serverType === "Velocity";
 }

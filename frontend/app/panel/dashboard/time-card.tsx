@@ -5,6 +5,8 @@ import { InfoContext } from "@/contexts/api-context";
 import { gameTickToTime, millisToTime } from "@/lib/time";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { $ } from "@/lib/i18n";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 
 const dayTicks = 24000;
 
@@ -55,15 +57,17 @@ export function TimeCard({
               <div className="text-2xl font-bold">{millisToTime(uptime)}</div>
               <span className="text-xs text-center text-muted-foreground max-xl:text-sm">{$("dashboard.time.uptime")}</span>
             </div>
-            <Tooltip>
-              <TooltipTrigger>
-                <div className="h-full flex flex-col justify-center items-center gap-1">
-                  <div className="text-2xl font-bold">{gameTickToTime(ingameTime % dayTicks)}</div>
-                  <span className="text-xs text-muted-foreground max-xl:text-sm">{$("dashboard.time.ingame-time")}</span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>{$("dashboard.time.ingame-time.tooltip")}</TooltipContent>
-            </Tooltip>
+            {!isVelocity(serverType) && (
+              <Tooltip>
+                <TooltipTrigger>
+                  <div className="h-full flex flex-col justify-center items-center gap-1">
+                    <div className="text-2xl font-bold">{gameTickToTime(ingameTime % dayTicks)}</div>
+                    <span className="text-xs text-muted-foreground max-xl:text-sm">{$("dashboard.time.ingame-time")}</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>{$("dashboard.time.ingame-time.tooltip")}</TooltipContent>
+              </Tooltip>
+            )}
           </>
         )
       }

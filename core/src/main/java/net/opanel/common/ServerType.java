@@ -6,7 +6,8 @@ public enum ServerType {
     FORGE("Forge"),
     NEOFORGE("NeoForge"),
     FOLIA("Folia"),
-    LEAVES("Leaves");
+    LEAVES("Leaves"),
+    VELOCITY("Velocity");
 
     private final String name;
 

@@ -38,6 +38,8 @@ import {
 import { emitter } from "@/lib/emitter";
 import { millisToTime } from "@/lib/time";
 import { $ } from "@/lib/i18n";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 import { Alert } from "@/components/alert";
 import { cn, copyToClipboard, pingValueToColorClassName, sleep } from "@/lib/utils";
 import { googleSansCode } from "@/lib/fonts";
@@ -74,7 +76,7 @@ export function PlayerSheet({
   });
 
   const handleSubmit = async (values: z.infer<typeof formSchema>) => {
-    if(values.gamemode !== player.gamemode) {
+    if(!isVelocity(serverType) && values.gamemode !== player.gamemode) {
       await setGameMode(player.uuid, values.gamemode as GameMode, false);
     }
     if(values.isOp !== player.isOp) {
@@ -205,69 +207,75 @@ export function PlayerSheet({
                   </Field>
                 </>
               )}
-              <Field orientation="horizontal">
-                <FieldTitle className="flex-1">{$("players.edit.form.position")}</FieldTitle>
-                <span className={cn("text-xs", googleSansCode.className)}>
-                  <button
-                    type="button"
-                    className="mr-1.5 hover:bg-transparent! text-muted-foreground! cursor-pointer *:size-3!"
-                    onClick={() => copyToClipboard(positionStr)}>
-                    <Copy size={12}/>
-                  </button>
-                  {positionStr}
-                </span>
-              </Field>
+              {!isVelocity(serverType) && (
+                <Field orientation="horizontal">
+                  <FieldTitle className="flex-1">{$("players.edit.form.position")}</FieldTitle>
+                  <span className={cn("text-xs", googleSansCode.className)}>
+                    <button
+                      type="button"
+                      className="mr-1.5 hover:bg-transparent! text-muted-foreground! cursor-pointer *:size-3!"
+                      onClick={() => copyToClipboard(positionStr)}>
+                      <Copy size={12}/>
+                    </button>
+                    {positionStr}
+                  </span>
+                </Field>
+              )}
             </div>
-            <Controller
-              control={form.control}
-              name="gamemode"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={`${formId}-${field.name}`}>{$("players.edit.form.gamemode.label")}</FieldLabel>
-                  <Select name={field.name} value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
+            {!isVelocity(serverType) && (
+              <Controller
+                control={form.control}
+                name="gamemode"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={`${formId}-${field.name}`}>{$("players.edit.form.gamemode.label")}</FieldLabel>
+                    <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id={`${formId}-${field.name}`}
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={fieldState.invalid ? `${formId}-${field.name}-error` : undefined}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="adventure">{$("common.gamemode.adventure")}</SelectItem>
+                        <SelectItem value="survival">{$("common.gamemode.survival")}</SelectItem>
+                        <SelectItem value="creative">{$("common.gamemode.creative")}</SelectItem>
+                        <SelectItem value="spectator">{$("common.gamemode.spectator")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && (
+                      <FieldError id={`${formId}-${field.name}-error`} errors={[fieldState.error]}/>
+                    )}
+                  </Field>
+                )}/>
+            )}
+            {!isVelocity(serverType) && (
+              <Controller
+                control={form.control}
+                name="isOp"
+                render={({ field, fieldState }) => (
+                  <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                    <FieldContent>
+                      <FieldLabel htmlFor={`${formId}-${field.name}`}>{$("players.edit.form.op.label")}</FieldLabel>
+                      {fieldState.invalid && (
+                        <FieldError id={`${formId}-${field.name}-error`} errors={[fieldState.error]}/>
+                      )}
+                    </FieldContent>
+                    <Switch
                       id={`${formId}-${field.name}`}
                       aria-invalid={fieldState.invalid}
                       aria-describedby={fieldState.invalid ? `${formId}-${field.name}-error` : undefined}
                       ref={field.ref}
                       onBlur={field.onBlur}
-                      className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="adventure">{$("common.gamemode.adventure")}</SelectItem>
-                      <SelectItem value="survival">{$("common.gamemode.survival")}</SelectItem>
-                      <SelectItem value="creative">{$("common.gamemode.creative")}</SelectItem>
-                      <SelectItem value="spectator">{$("common.gamemode.spectator")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.invalid && (
-                    <FieldError id={`${formId}-${field.name}-error`} errors={[fieldState.error]}/>
-                  )}
-                </Field>
-              )}/>
-            <Controller
-              control={form.control}
-              name="isOp"
-              render={({ field, fieldState }) => (
-                <Field orientation="horizontal" data-invalid={fieldState.invalid}>
-                  <FieldContent>
-                    <FieldLabel htmlFor={`${formId}-${field.name}`}>{$("players.edit.form.op.label")}</FieldLabel>
-                    {fieldState.invalid && (
-                      <FieldError id={`${formId}-${field.name}-error`} errors={[fieldState.error]}/>
-                    )}
-                  </FieldContent>
-                  <Switch
-                    id={`${formId}-${field.name}`}
-                    aria-invalid={fieldState.invalid}
-                    aria-describedby={fieldState.invalid ? `${formId}-${field.name}-error` : undefined}
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}/>
-                </Field>
-              )}/>
+                      name={field.name}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}/>
+                  </Field>
+                )}/>
+            )}
             {(player.name && player.isWhitelisted !== undefined) && (
               <Controller
                 control={form.control}
@@ -295,16 +303,18 @@ export function PlayerSheet({
             <div className="space-y-3">
               <Label>{$("players.edit.form.manage")}</Label>
               <div className="grid grid-cols-2 gap-2 [&>*]:cursor-pointer">
-                <Button
-                  variant="outline"
-                  title={$("players.action.edit-inventory")}
-                  className="col-span-2"
-                  asChild>
-                  <Link href={`/panel/players/inventory?uuid=${player.uuid}`}>
-                    <Backpack />
-                    {$("players.action.edit-inventory")}
-                  </Link>
-                </Button>
+                {!isVelocity(serverType) && (
+                  <Button
+                    variant="outline"
+                    title={$("players.action.edit-inventory")}
+                    className="col-span-2"
+                    asChild>
+                    <Link href={`/panel/players/inventory?uuid=${player.uuid}`}>
+                      <Backpack />
+                      {$("players.action.edit-inventory")}
+                    </Link>
+                  </Button>
+                )}
                 <Prompt
                   title={$("players.action.kick.prompt.title")}
                   description={$("players.action.kick.prompt.description")}
@@ -354,27 +364,29 @@ export function PlayerSheet({
                     </Button>
                   )
                 }
-                <Alert
-                  title={$("players.action.remove.alert.title", player.name)}
-                  description={
-                    !player.isOnline
-                    ? $("players.action.remove.alert.description1")
-                    : $("players.action.remove.alert.description2")
-                  }
-                  onAction={async () => {
-                    if(player.isOnline) {
-                      await kick(player.uuid, $("players.action.remove.kick-reason"), false);
-                      await sleep(100);
+                {!isVelocity(serverType) && (
+                  <Alert
+                    title={$("players.action.remove.alert.title", player.name)}
+                    description={
+                      !player.isOnline
+                      ? $("players.action.remove.alert.description1")
+                      : $("players.action.remove.alert.description2")
                     }
-                    await removePlayerData(player.uuid);
-                    emitter.emit("refresh-data");
-                  }}
-                  asChild>
-                  <Button variant="destructive">
-                    <Trash />
-                    {$("players.action.remove")}
-                  </Button>
-                </Alert>
+                    onAction={async () => {
+                      if(player.isOnline) {
+                        await kick(player.uuid, $("players.action.remove.kick-reason"), false);
+                        await sleep(100);
+                      }
+                      await removePlayerData(player.uuid);
+                      emitter.emit("refresh-data");
+                    }}
+                    asChild>
+                    <Button variant="destructive">
+                      <Trash />
+                      {$("players.action.remove")}
+                    </Button>
+                  </Alert>
+                )}
               </div>
             </div>
           </div>

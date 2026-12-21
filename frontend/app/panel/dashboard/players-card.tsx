@@ -22,6 +22,8 @@ import { $ } from "@/lib/i18n";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { PlayersClient } from "@/lib/ws/players";
 import { getSettings } from "@/lib/settings";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 
 export function PlayersCard({
   className,
@@ -74,7 +76,9 @@ export function PlayersCard({
         <TableHeader>
           <TableRow>
             <TableHead>{$("dashboard.players.table.player")}</TableHead>
-            <TableHead className="text-center">{$("dashboard.players.table.gamemode")}</TableHead>
+            {!isVelocity(serverType) && (
+              <TableHead className="text-center">{$("dashboard.players.table.gamemode")}</TableHead>
+            )}
             <TableHead className="text-right">{$("dashboard.players.table.ping")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -87,7 +91,9 @@ export function PlayersCard({
                   <TooltipContent>{uuid}</TooltipContent>
                 </Tooltip>
               </TableCell>
-              <TableCell className="text-center">{gameModeToString(gamemode)}</TableCell>
+              {!isVelocity(serverType) && (
+                <TableCell className="text-center">{gameModeToString(gamemode)}</TableCell>
+              )}
               <TableCell className={cn("text-right", googleSansCode.className, pingValueToColorClassName(ping!))}>
                 {ping! +"ms"}
               </TableCell>

@@ -3,7 +3,7 @@ import { Box, Pencil, PenLine, Power, RefreshCw, RotateCw, Settings, UserPen } f
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { base64ToString, cn } from "@/lib/utils";
-import { isPumpkin } from "@/lib/server-type";
+import { isPumpkin, isVelocity } from "@/lib/server-type";
 import { apiUrl, sendPostRequest, restartServer, stopServer } from "@/lib/api";
 import { InfoContext, MonitorContext, VersionContext } from "@/contexts/api-context";
 import { MinecraftText } from "@/components/mc-text";
@@ -58,18 +58,20 @@ function ControlButtonGroup({
           <PenLine />
         </Button>
       </MotdEditor>
-      <ServerConfigSheet asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          title={
-            serverType === "Pumpkin"
-            ? $("dashboard.info.controls.edit-pumpkin-config")
-            : $("dashboard.info.controls.edit-properties")
-          }>
-          <Settings />
-        </Button>
-      </ServerConfigSheet>
+      {!isVelocity(serverType) && (
+        <ServerConfigSheet asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            title={
+              serverType === "Pumpkin"
+              ? $("dashboard.info.controls.edit-pumpkin-config")
+              : $("dashboard.info.controls.edit-properties")
+            }>
+            <Settings />
+          </Button>
+        </ServerConfigSheet>
+      )}
       <Button
         variant="ghost"
         size="icon"
@@ -163,14 +165,16 @@ export function InfoCard({
             src={(ctx && ctx.favicon) ? (apiUrl + ctx.favicon) : PackIcon.src}
             alt="favicon"
             ref={faviconRef}/>
-          <FaviconDialog asChild>
-            <Button
-              variant="secondary"
-              size="icon-sm"
-              className="absolute bottom-0 mb-2 ml-2 flex md:group-hover/favicon:flex md:hidden cursor-pointer">
-              <Pencil />
-            </Button>
-          </FaviconDialog>
+          {!isVelocity(serverType) && (
+            <FaviconDialog asChild>
+              <Button
+                variant="secondary"
+                size="icon-sm"
+                className="absolute bottom-0 mb-2 ml-2 flex md:group-hover/favicon:flex md:hidden cursor-pointer">
+                <Pencil />
+              </Button>
+            </FaviconDialog>
+          )}
         </div>
         
         <div className="flex-1 min-w-0 p-4 pl-0 flex flex-col gap-2">

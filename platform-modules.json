@@ -142,5 +142,8 @@
     "folia-26.1.2": [
       "paper-helper"
     ]
+  },
+  "velocity": {
+    "velocity-4": []
   }
 }

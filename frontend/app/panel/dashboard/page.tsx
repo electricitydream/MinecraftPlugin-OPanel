@@ -28,6 +28,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/i18n-text";
 import { useMonitor } from "@/hooks/use-monitor";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 
 function CardSkeleton({ className }: { className?: string }) {
   return (
@@ -112,9 +114,11 @@ export default function Dashboard() {
                     : <CardSkeleton className="max-lg:min-h-36"/>
                   }
                   {
-                    info
-                    ? <TPSCard />
-                    : <CardSkeleton className="max-lg:min-h-36"/>
+                    !isVelocity(serverType) && (
+                      info
+                      ? <TPSCard />
+                      : <CardSkeleton className="max-lg:min-h-36"/>
+                    )
                   }
                 </div>
               </div>

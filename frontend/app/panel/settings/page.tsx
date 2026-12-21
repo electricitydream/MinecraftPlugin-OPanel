@@ -23,7 +23,7 @@ import { LaunchCommandDialog } from "./launch-command-dialog";
 import { SecurityDialog } from "./security-dialog";
 import { UpdateDialog } from "./update-dialog";
 import { cn } from "@/lib/utils";
-import { isPumpkin } from "@/lib/server-type";
+import { isPumpkin, isVelocity } from "@/lib/server-type";
 import { googleSansCode } from "@/lib/fonts";
 import { AvatarProvider, SkinProvider } from "@/lib/types";
 import { type LanguageCode, languages } from "@/lang";
@@ -129,7 +129,7 @@ export default function Settings() {
   };
   
   const fetchMapFeatureEnabled = useCallback(async () => {
-    if(isPumpkin(serverType)) return;
+    if(isPumpkin(serverType) || isVelocity(serverType)) return;
 
     try {
       const { enabled: mapEnabled } = await sendGetRequest<{ enabled: boolean }>("/api/map");
@@ -421,7 +421,7 @@ export default function Settings() {
               control={
                 <Switch
                   checked={mapFeatureEnabled}
-                  disabled={isPumpkin(serverType)}
+                  disabled={isPumpkin(serverType) || isVelocity(serverType)}
                   onCheckedChange={handleToggleMap}/>
               }/>
           </Section>

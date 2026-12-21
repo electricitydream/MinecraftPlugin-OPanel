@@ -1,0 +1,11 @@
+{
+  "id": "opanel",
+  "name": "OPanel",
+  "version": "${version}",
+  "description": "A Minecraft server management panel",
+  "url": "https://opanel.cn",
+  "authors": ["NriotHrreion"],
+  "dependencies": [],
+  "provides": [],
+  "main": "net.opanel.velocity_4.Main"
+}

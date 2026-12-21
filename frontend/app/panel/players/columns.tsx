@@ -17,6 +17,8 @@ import {
 import { PlayerSheet } from "./player-sheet";
 import { emitter } from "@/lib/emitter";
 import { $ } from "@/lib/i18n";
+import { isVelocity } from "@/lib/server-type";
+import { serverType } from "@/lib/global";
 import { PlayerAvatar } from "@/components/player-avatar";
 
 function PlayerHoverInfo({
@@ -131,42 +133,46 @@ export const playerColumns: ColumnDef<Player>[] = [
       const { uuid, isOnline, isOp } = row.original;
       return (
         <div className="flex justify-end [&>*]:h-4 [&>*]:cursor-pointer [&>*]:hover:!bg-transparent">
-          {
-            isOp
-            ? (
+          {!isVelocity(serverType) && (
+            <>
+              {
+                isOp
+                ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title={$("players.action.deop")}
+                    onClick={async () => {
+                      await depriveOp(uuid);
+                      emitter.emit("refresh-data");
+                    }}>
+                    <UserMinus />
+                  </Button>
+                )
+                : (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title={$("players.action.op")}
+                    onClick={async () => {
+                      await giveOp(uuid);
+                      emitter.emit("refresh-data");
+                    }}>
+                    <UserStar />
+                  </Button>
+                )
+              }
               <Button
                 variant="ghost"
                 size="icon"
-                title={$("players.action.deop")}
-                onClick={async () => {
-                  await depriveOp(uuid);
-                  emitter.emit("refresh-data");
-                }}>
-                <UserMinus />
+                title={$("players.action.edit-inventory")}
+                asChild>
+                <Link href={`/panel/players/inventory?uuid=${uuid}`}>
+                  <Backpack />
+                </Link>
               </Button>
-            )
-            : (
-              <Button
-                variant="ghost"
-                size="icon"
-                title={$("players.action.op")}
-                onClick={async () => {
-                  await giveOp(uuid);
-                  emitter.emit("refresh-data");
-                }}>
-                <UserStar />
-              </Button>
-            )
-          }
-          <Button
-            variant="ghost"
-            size="icon"
-            title={$("players.action.edit-inventory")}
-            asChild>
-            <Link href={`/panel/players/inventory?uuid=${uuid}`}>
-              <Backpack />
-            </Link>
-          </Button>
+            </>
+          )}
           <Prompt
             title={$("players.action.kick.prompt.title")}
             description={$("players.action.kick.prompt.description")}

@@ -28,6 +28,7 @@ public final class ExtensionServerAPI implements ServerAPI {
                 case NEOFORGE -> ServerType.NEOFORGE;
                 case FOLIA -> ServerType.FOLIA;
                 case LEAVES -> ServerType.LEAVES;
+                case VELOCITY -> ServerType.VELOCITY;
             }
         ));
     }

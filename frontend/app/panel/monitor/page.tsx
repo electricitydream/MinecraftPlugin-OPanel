@@ -21,7 +21,7 @@ import { emitter } from "@/lib/emitter";
 import { sendGetRequest, toastError } from "@/lib/api";
 import { MonitorHistoryProvider } from "./monitor-history-context";
 import { cn } from "@/lib/utils";
-import { isPumpkin } from "@/lib/server-type";
+import { isPumpkin, isVelocity } from "@/lib/server-type";
 import { serverType } from "@/lib/global";
 
 function RealtimeMonitorProvider({ children }: PropsWithChildren) {
@@ -76,7 +76,9 @@ export default function Monitor() {
             {!isPumpkin(serverType) && (
               <JvmMemoryMonitorBlock className="max-lg:col-span-2"/>
             )}
-            <TpsMonitorBlock className="max-lg:col-span-2"/>
+            {!isVelocity(serverType) && (
+              <TpsMonitorBlock className="max-lg:col-span-2"/>
+            )}
             <NetworkMonitorBlock className="max-lg:col-span-2"/>
             <DiskIOMonitorBlock className="col-span-2"/>
           </MonitorHistoryProvider>

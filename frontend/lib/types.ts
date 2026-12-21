@@ -9,7 +9,7 @@ export type APIResponse<T> = {
   error: string
 } & T;
 
-export type ServerType = "Paper" | "Fabric" | "Forge" | "NeoForge" | "Folia" | "Leaves" | "Pumpkin";
+export type ServerType = "Paper" | "Fabric" | "Forge" | "NeoForge" | "Folia" | "Leaves" | "Pumpkin" | "Velocity";
 
 export enum GameMode {
   ADVENTURE = "adventure",

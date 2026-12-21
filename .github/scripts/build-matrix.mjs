@@ -13,7 +13,7 @@ export function createBuildMatrix(root = repositoryDir) {
   const seen = new Set();
   for(const [platform, targets] of Object.entries(registry)) {
     for(const [target, helpers] of Object.entries(targets)) {
-      if(seen.has(target) || !/^(fabric|forge|neoforge|paper|folia)-\d[\d.]*$/.test(target)) {
+      if(seen.has(target) || !/^(fabric|forge|neoforge|paper|folia|velocity)-\d[\d.]*$/.test(target)) {
         throw new Error(`Invalid or duplicate target: ${target}`);
       }
       seen.add(target);
