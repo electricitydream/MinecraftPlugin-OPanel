@@ -1,6 +1,7 @@
 package net.opanel.velocity_4;
 
 import com.google.inject.Inject;
+import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
@@ -33,7 +34,10 @@ public class Main {
         this.dataDirectory = dataDirectory;
     }
 
-    @Subscribe
+    // Run before other plugins' NORMAL handlers: Velocity fires ProxyInitializeEvent through one
+    // chain on the first handler's plugin executor, so without an early PostOrder our web server
+    // start is queued behind slower plugins (e.g. LuckPerms loads its storage first).
+    @Subscribe(order = PostOrder.FIRST)
     public void onProxyInitialize(ProxyInitializeEvent event) {
         instance = new OPanel(new ConfigManagerImpl(dataDirectory.resolve("config.json")), new LoggerImpl());
 
