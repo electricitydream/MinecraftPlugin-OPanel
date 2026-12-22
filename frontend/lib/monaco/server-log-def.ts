@@ -13,6 +13,7 @@ monaco.languages.setMonarchTokensProvider("server-log", {
       [/\[[\w\s\d-#]+\/(ERROR|FATAL)\].*/, "log.level.error"], // error
       /* log source */
       [/\[[\w.]+\/\w*\]:/, "log.source"],
+      [/\[[\w.$-]+\]:/, "log.source"], // velocity: "[logger]: message"
       /* stacktrace */
       [/^(\sat )/, "log.stacktrace"],
       [/^Caused by:.*/, "log.stacktrace.cause"],
