@@ -211,6 +211,7 @@ export interface VersionResponse {
   version: string
   map: boolean
   mcdr: boolean
+  cluster?: boolean
   monitorHistoryEnabled: boolean
   codeOfConduct: boolean
 }
@@ -346,3 +347,97 @@ export type GithubReleaseResponse = {
   published_at: string
   body: string
 }[];
+
+/** `/api/cluster` */
+export interface ClusterSnapshotMonitor {
+  cpu: number
+  memory: number
+  jvmMemory: number
+  tps: number
+  networkUpload: number
+  networkDownload: number
+  diskRead: number
+  diskWrite: number
+}
+
+export interface ClusterSnapshotSystem {
+  os: string
+  arch: string
+  cpuName: string
+  cpuCore: number
+  cpuThread: number
+  memory: number
+  jvmMemory: number
+  java: string
+}
+
+export interface ClusterSnapshot {
+  motd?: string // base64
+  mcVersion?: string
+  port: number
+  maxPlayerCount: number
+  whitelist: boolean
+  uptime: number
+  ingameTime: number
+  mspt: number
+  monitor?: ClusterSnapshotMonitor
+  playerCount: number
+  playerSample: { name: string, uuid: string }[]
+  system?: ClusterSnapshotSystem
+}
+
+export interface ClusterPing {
+  online: boolean
+  latencyMs: number
+  updatedAt: number
+  version?: string
+  onlinePlayers?: number
+  maxPlayers?: number
+  motd?: string | null // base64
+  samplePlayers?: string[]
+  error?: string
+}
+
+export interface ClusterNode {
+  connected: boolean
+  lastSeen: number
+  interval: number
+  serverType?: string | null
+  opanelVersion?: string | null
+  mcVersion?: string | null
+  snapshot?: ClusterSnapshot | null
+}
+
+export interface ClusterServer {
+  name: string
+  host: string | null
+  port: number
+  proxyPlayerCount: number | null
+  ping: ClusterPing | null
+  node: ClusterNode | null
+}
+
+export interface ClusterOverviewResponse {
+  enabled: boolean
+  hubSupported: boolean
+  redis: {
+    connected: boolean
+    error: string | null
+  }
+  servers: ClusterServer[]
+}
+
+export interface ClusterServerDetail extends ClusterServer {
+  players: Record<string, unknown>[] | null
+}
+
+export interface ClusterConfigResponse {
+  enabled: boolean
+  host: string
+  port: number
+  username: string
+  passwordSet: boolean
+  database: number
+  ssl: boolean
+  prefix: string
+}
