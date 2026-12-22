@@ -97,10 +97,20 @@ export const monacoSettingsOptions: EditorOptionsType = {
 };
 
 function parseSettings(settingsStr: string): SettingsStorageType {
-  const settings = JSON.parse(settingsStr);
+  let settings: SettingsStorageType;
+  try {
+    const parsed = JSON.parse(settingsStr);
+    if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return structuredClone(defaultSettings);
+    }
+    settings = parsed;
+  } catch {
+    return structuredClone(defaultSettings);
+  }
+  const settingsRecord = settings as Record<string, unknown>;
   for(const key in defaultSettings) {
-    if(settings[key] === undefined) {
-      settings[key] = defaultSettings[key as keyof SettingsStorageType];
+    if(settingsRecord[key] === undefined) {
+      settingsRecord[key] = defaultSettings[key as keyof SettingsStorageType];
     }
   }
 

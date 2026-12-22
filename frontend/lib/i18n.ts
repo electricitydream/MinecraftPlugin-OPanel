@@ -11,7 +11,9 @@ const richStylingMap: Record<string, keyof HTMLElementTagNameMap> = {
 };
 
 export function localize(id: TranslationKey): string {
-  return languages[getSettings("system.language")][id] || id;
+  const language = getSettings("system.language");
+  const translations = languages[language] ?? languages["zh-cn"];
+  return translations[id] || id;
 }
 
 export function localizeRich(id: TranslationKey, ...args: (string | React.ReactNode)[]): string {

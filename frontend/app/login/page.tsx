@@ -70,7 +70,7 @@ function LoginForm() {
   // Fetch OIDC config
   const fetchOidcConfig = async () => {
     try {
-      const res = await sendGetRequest<OidcConfigResponse>("/api/auth/oidc/config", false);
+      const res = await sendGetRequest<OidcConfigResponse>("/api/auth/oidc/config", false, 5000);
       setOidcConfig({ enabled: res.enabled, displayName: res.displayName });
     } catch {
       setOidcConfig({ enabled: false });

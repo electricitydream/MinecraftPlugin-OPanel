@@ -39,11 +39,12 @@ export function toastError(e: AxiosError, message: string, descriptions: [number
   toast.error(message, { description: e.message });
 }
 
-export async function sendGetRequest<R>(route: string, withCredentials = true): Promise<APIResponse<R>> {
+export async function sendGetRequest<R>(route: string, withCredentials = true, timeout?: number): Promise<APIResponse<R>> {
   return (await axios.request({
     method: "get",
     url: apiUrl + route,
     withCredentials,
+    ...(timeout ? { timeout } : {})
   })).data as APIResponse<R>;
 }
 

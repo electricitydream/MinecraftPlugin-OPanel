@@ -31,7 +31,13 @@ export function getUpdateCheckInfo(): UpdateCheckInfo {
     return defaultUpdateCheckInfo;
   }
 
-  const info: UpdateCheckInfo = JSON.parse(infoStr);
+  let info: UpdateCheckInfo;
+  try {
+    info = JSON.parse(infoStr);
+    if(!info || typeof info !== "object") info = { hasNewUpdate: false };
+  } catch {
+    info = { hasNewUpdate: false };
+  }
   if(info.hasNewUpdate === undefined) {
     info.hasNewUpdate = false;
   }
