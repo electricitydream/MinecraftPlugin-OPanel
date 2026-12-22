@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { base64ToString, cn, formatDataSize } from "@/lib/utils";
 import { googleSansCode } from "@/lib/fonts";
 import { Button } from "@/components/ui/button";
-import { deletePlugin, downloadPlugin, togglePlugin } from "./plugin-utils";
+import { deletePlugin, downloadPlugin, isProtectedPluginFile, isProtectedPluginName, togglePlugin } from "./plugin-utils";
 import { $ } from "@/lib/i18n";
 import { PluginDialog } from "./plugin-dialog";
 
@@ -77,15 +77,18 @@ export const enabledPluginColumns: ColumnDef<Plugin>[] = [
     cell: ({ row }) => {
       const { fileName: rawFileName } = row.original;
       const fileName = base64ToString(rawFileName);
+      const protectedPlugin = isProtectedPluginName(row.original.name) || isProtectedPluginFile(fileName);
       return (
         <div className="flex justify-end [&>*]:h-4 [&>*]:cursor-pointer [&>*]:hover:!bg-transparent">
-          <Button
-            variant="ghost"
-            size="icon"
-            title={$("plugins.action.toggle.disable")}
-            onClick={() => togglePlugin(fileName, false)}>
-            <Ban className="stroke-red-400"/>
-          </Button>
+          {!protectedPlugin && (
+            <Button
+              variant="ghost"
+              size="icon"
+              title={$("plugins.action.toggle.disable")}
+              onClick={() => togglePlugin(fileName, false)}>
+              <Ban className="stroke-red-400"/>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -93,13 +96,15 @@ export const enabledPluginColumns: ColumnDef<Plugin>[] = [
             onClick={() => downloadPlugin(fileName)}>
             <Download />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title={$("plugins.action.delete")}
-            onClick={() => deletePlugin(fileName)}>
-            <Trash2 />
-          </Button>
+          {!protectedPlugin && (
+            <Button
+              variant="ghost"
+              size="icon"
+              title={$("plugins.action.delete")}
+              onClick={() => deletePlugin(fileName)}>
+              <Trash2 />
+            </Button>
+          )}
         </div>
       );
     }
@@ -133,15 +138,18 @@ export const disabledPluginColumns: ColumnDef<Plugin>[] = [
     cell: ({ row }) => {
       const { fileName: rawFileName } = row.original;
       const fileName = base64ToString(rawFileName);
+      const protectedPlugin = isProtectedPluginName(row.original.name) || isProtectedPluginFile(fileName);
       return (
         <div className="flex justify-end [&>*]:h-4 [&>*]:cursor-pointer [&>*]:hover:!bg-transparent">
-          <Button
-            variant="ghost"
-            size="icon"
-            title={$("plugins.action.toggle.enable")}
-            onClick={() => togglePlugin(fileName, true)}>
-            <PackagePlus className="stroke-green-600"/>
-          </Button>
+          {!protectedPlugin && (
+            <Button
+              variant="ghost"
+              size="icon"
+              title={$("plugins.action.toggle.enable")}
+              onClick={() => togglePlugin(fileName, true)}>
+              <PackagePlus className="stroke-green-600"/>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -149,13 +157,15 @@ export const disabledPluginColumns: ColumnDef<Plugin>[] = [
             onClick={() => downloadPlugin(fileName)}>
             <Download />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title={$("plugins.action.delete")}
-            onClick={() => deletePlugin(fileName)}>
-            <Trash2 />
-          </Button>
+          {!protectedPlugin && (
+            <Button
+              variant="ghost"
+              size="icon"
+              title={$("plugins.action.delete")}
+              onClick={() => deletePlugin(fileName)}>
+              <Trash2 />
+            </Button>
+          )}
         </div>
       );
     }

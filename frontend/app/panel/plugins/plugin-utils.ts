@@ -3,6 +3,17 @@ import { apiUrl, sendDeleteRequest, sendPostRequest, toastError } from "@/lib/ap
 import { emitter } from "@/lib/emitter";
 import { $ } from "@/lib/i18n";
 
+const PROTECTED_PLUGIN_NAMES = ["opanel"];
+const PROTECTED_PLUGIN_FILE = /^opanel(?:[-_].*)?\.jar(?:\.disabled)?$/i;
+
+export function isProtectedPluginName(name: string) {
+  return PROTECTED_PLUGIN_NAMES.includes(name.toLowerCase());
+}
+
+export function isProtectedPluginFile(fileName: string) {
+  return PROTECTED_PLUGIN_FILE.test(fileName);
+}
+
 export async function downloadPlugin(fileName: string) {
   window.open(`${apiUrl}/api/plugins/${fileName}`, "_blank");
 }
