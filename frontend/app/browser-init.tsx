@@ -6,7 +6,7 @@ import { doAutoUpdateCheck } from "@/lib/update";
 
 const RELOAD_GUARD_KEY = "opanel.reload-guard";
 const RELOAD_GUARD_WINDOW_MS = 30_000;
-const STALE_BUNDLE_ERROR_PATTERN = /Loading chunk|ChunkLoadError|dynamically imported module|Importing a module script failed|another deployment's payload/i;
+const STALE_BUNDLE_ERROR_PATTERN = /Loading chunk|ChunkLoadError|dynamically imported module|Importing a module script failed|another deployment's payload|Failed to load module script|module script but the server responded with a MIME type/i;
 
 function errorMessageOf(reason: unknown): string {
   if(typeof reason === "string") return reason;
@@ -44,6 +44,15 @@ export function BrowserInit() {
       const message = event.error ? errorMessageOf(event.error) : (event.message ?? "");
       if(STALE_BUNDLE_ERROR_PATTERN.test(message)) {
         reloadOnceForStaleBundle();
+        return;
+      }
+      // Resource (script/link) load failures do not produce a useful ErrorEvent.message;
+      // capture them from the failing element instead so stale chunk references can reload.
+      const target = event.target;
+      if(target instanceof HTMLScriptElement && target.src) {
+        reloadOnceForStaleBundle();
+      } else if(target instanceof HTMLLinkElement && target.rel === "modulepreload" && target.href) {
+        reloadOnceForStaleBundle();
       }
     };
     const handleRejection = (event: PromiseRejectionEvent) => {
@@ -51,10 +60,11 @@ export function BrowserInit() {
         reloadOnceForStaleBundle();
       }
     };
-    window.addEventListener("error", handleError);
+    // Capture phase is required for resource (script/link) error events.
+    window.addEventListener("error", handleError, true);
     window.addEventListener("unhandledrejection", handleRejection);
     return () => {
-      window.removeEventListener("error", handleError);
+      window.removeEventListener("error", handleError, true);
       window.removeEventListener("unhandledrejection", handleRejection);
     };
   }, []);
