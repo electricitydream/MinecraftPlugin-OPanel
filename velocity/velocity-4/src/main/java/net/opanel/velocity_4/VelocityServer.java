@@ -18,6 +18,7 @@ import net.opanel.common.OPanelSave;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.ServerType;
 import net.opanel.common.features.ProxyClusterFeature;
+import net.opanel.common.features.PluginAccessFeature;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -40,7 +41,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-public final class VelocityServer implements OPanelServer, ProxyClusterFeature {
+public final class VelocityServer implements OPanelServer, ProxyClusterFeature, PluginAccessFeature {
     private final ProxyServer server;
     private final VelocityWhitelist whitelist;
     private final VelocityBannedPlayers bannedPlayers;
@@ -274,6 +275,20 @@ public final class VelocityServer implements OPanelServer, ProxyClusterFeature {
     @Override
     public Path getPluginsPath() {
         return Paths.get("").resolve("plugins");
+    }
+
+    @Override
+    public ClassLoader getPluginClassLoader(String pluginName) {
+        if(pluginName == null || pluginName.isBlank()) return null;
+        for(PluginContainer container : server.getPluginManager().getPlugins()) {
+            final PluginDescription desc = container.getDescription();
+            final boolean matchId = desc.getId().equalsIgnoreCase(pluginName);
+            final boolean matchName = desc.getName().map(name -> name.equalsIgnoreCase(pluginName)).orElse(false);
+            if(matchId || matchName) {
+                return container.getInstance().map(instance -> instance.getClass().getClassLoader()).orElse(null);
+            }
+        }
+        return null;
     }
 
     @Override

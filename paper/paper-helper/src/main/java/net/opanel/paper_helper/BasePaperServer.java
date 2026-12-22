@@ -9,6 +9,7 @@ import net.opanel.common.OPanelPlugin;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.ServerType;
 import net.opanel.common.features.PaperRealtimeMotdFeature;
+import net.opanel.common.features.PluginAccessFeature;
 import org.bukkit.*;
 import org.bukkit.help.HelpTopic;
 import org.bukkit.plugin.Plugin;
@@ -26,7 +27,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 @SuppressWarnings("deprecation")
-public abstract class BasePaperServer implements OPanelServer, PaperRealtimeMotdFeature {
+public abstract class BasePaperServer implements OPanelServer, PaperRealtimeMotdFeature, PluginAccessFeature {
     protected final JavaPlugin plugin;
     protected final TaskRunner runner;
     protected final Server server;
@@ -163,6 +164,14 @@ public abstract class BasePaperServer implements OPanelServer, PaperRealtimeMotd
     @Override
     public Path getPluginsPath() {
         return plugin.getDataFolder().getParentFile().toPath();
+    }
+
+    @Override
+    public ClassLoader getPluginClassLoader(String pluginName) {
+        if(pluginName == null || pluginName.isBlank()) return null;
+        final Plugin target = server.getPluginManager().getPlugin(pluginName);
+        if(target == null) return null;
+        return target.getClass().getClassLoader();
     }
 
     @Override

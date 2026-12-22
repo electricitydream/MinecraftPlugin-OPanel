@@ -92,6 +92,7 @@ public class WebServer {
         TasksController tasksController = new TasksController(plugin);
         McpController mcpController = new McpController(plugin);
         ClusterController clusterController = new ClusterController(plugin);
+        IntegrationController integrationController = new IntegrationController(plugin);
         OpenAPIController openAPIController = new OpenAPIController(plugin);
         ExtensionsController extensionsController = new ExtensionsController(plugin);
         ExtensionPageController extensionPageController = new ExtensionPageController(plugin);
@@ -253,6 +254,10 @@ public class WebServer {
                 post("/servers/{name}/command", clusterController.sendClusterCommand, PANEL_OR_MCP);
                 post("/servers/{name}/action", clusterController.sendClusterAction, PANEL_OR_MCP);
                 post("/servers/{name}/refresh", clusterController.refreshClusterServer, PANEL_OR_MCP);
+            });
+            path("integrations", Set.of(PANEL_SESSION), () -> {
+                get("/", integrationController.listIntegrations);
+                get("{id}", integrationController.getIntegration);
             });
             path("open-api", Set.of(PANEL_OR_MCP), () -> {
                 get("/", openAPIController.getOpenAPIEnabled);
