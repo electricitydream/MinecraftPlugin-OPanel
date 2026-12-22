@@ -484,10 +484,16 @@ export interface IntegrationsResponse {
   integrations: IntegrationInfo[]
 }
 
+export interface LuckPermsNodeInfo {
+  key: string
+  value: boolean
+}
+
 export interface LuckPermsGroupInfo {
   name: string
   weight?: number
-  nodes?: number
+  nodeCount?: number
+  nodes?: LuckPermsNodeInfo[]
 }
 
 export interface LuckPermsUserInfo {
@@ -496,11 +502,21 @@ export interface LuckPermsUserInfo {
   primaryGroup?: string | null
 }
 
+export interface SparkMsptWindowInfo {
+  mean: number
+  max: number
+  min: number
+  p95: number
+}
+
 export interface IntegrationDetail extends IntegrationInfo {
   data?: {
-    groups: LuckPermsGroupInfo[]
-    users: LuckPermsUserInfo[]
-    userCount: number
+    groups?: LuckPermsGroupInfo[]
+    users?: LuckPermsUserInfo[]
+    userCount?: number
+    tps?: Record<string, number> | null
+    mspt?: Record<string, SparkMsptWindowInfo> | null
+    cpuProcess?: Record<string, number> | null
   } | null
   error?: string | null
 }
