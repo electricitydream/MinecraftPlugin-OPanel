@@ -207,7 +207,8 @@ export function IntegrationView({ id }: { id: string }) {
       title={name}
       description={description}
       category={$("sidebar.integrations")}
-      icon={<Plug />}>
+      icon={<Plug />}
+      className="flex flex-col gap-4">
       {!detail && (
         <div className="text-sm text-muted-foreground">...</div>
       )}

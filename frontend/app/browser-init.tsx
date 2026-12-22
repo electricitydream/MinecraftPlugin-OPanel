@@ -49,9 +49,9 @@ export function BrowserInit() {
       // Resource (script/link) load failures do not produce a useful ErrorEvent.message;
       // capture them from the failing element instead so stale chunk references can reload.
       const target = event.target;
-      if(target instanceof HTMLScriptElement && target.src) {
-        reloadOnceForStaleBundle();
-      } else if(target instanceof HTMLLinkElement && target.rel === "modulepreload" && target.href) {
+      const failedScript = target instanceof HTMLScriptElement && Boolean(target.src);
+      const failedPreload = target instanceof HTMLLinkElement && target.rel === "modulepreload" && Boolean(target.href);
+      if(failedScript || failedPreload) {
         reloadOnceForStaleBundle();
       }
     };
