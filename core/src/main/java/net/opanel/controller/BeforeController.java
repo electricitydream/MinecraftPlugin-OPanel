@@ -179,6 +179,7 @@ public class BeforeController extends BaseController {
 
     private boolean isManagedAuthPath(String path) {
         return path.equals("/api") || path.startsWith("/api/")
+                || path.equals("/mcp") || path.startsWith("/mcp/")
                 || path.equals("/assets/upload") || path.startsWith("/assets/upload/")
                 || path.equals("/assets/reset") || path.startsWith("/assets/reset/")
                 || path.equals("/file") || path.startsWith("/file/");

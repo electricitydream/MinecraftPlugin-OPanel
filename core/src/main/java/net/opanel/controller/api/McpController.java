@@ -27,6 +27,7 @@ public class McpController extends BaseController {
         final McpConfiguration effective = plugin.getClusterManager().getEffectiveMcpConfig();
         HashMap<String, Object> obj = new HashMap<>();
         obj.put("enabled", effective != null && effective.enabled);
+        obj.put("managed", plugin.getClusterManager().isSectionOverridden(ClusterSettings.SECTION_MCP));
         sendResponse(ctx, obj);
     };
 

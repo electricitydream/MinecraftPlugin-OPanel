@@ -271,8 +271,14 @@ public class ClusterController extends BaseController {
             sendResponse(ctx, HttpStatus.BAD_REQUEST, "Access token is not set.");
             return;
         }
+        Boolean applyToHub = ClusterSettings.getBoolean(mcpView, "applyToHub");
+        if(applyToHub == null) {
+            final Boolean current = ClusterSettings.getBoolean(currentMcp, "applyToHub");
+            applyToHub = current == null || current;
+        }
         final JsonObject nextMcp = new JsonObject();
         nextMcp.addProperty("enabled", mcpEnabled);
+        nextMcp.addProperty("applyToHub", applyToHub);
         if(token != null && !token.isEmpty()) {
             nextMcp.addProperty("accessToken", token);
         }
@@ -375,10 +381,12 @@ public class ClusterController extends BaseController {
         final JsonObject map = ClusterSettings.getObject(defaults, ClusterSettings.SECTION_MAP);
 
         final String token = ClusterSettings.getString(mcp, "accessToken");
+        final Boolean applyToHub = ClusterSettings.getBoolean(mcp, "applyToHub");
         final HashMap<String, Object> mcpView = new HashMap<>();
         mcpView.put("enabled", Boolean.TRUE.equals(ClusterSettings.getBoolean(mcp, "enabled")));
         mcpView.put("tokenSet", token != null && !token.isEmpty());
         mcpView.put("maskedToken", maskToken(token));
+        mcpView.put("applyToHub", applyToHub == null || applyToHub);
 
         final HashMap<String, Object> mapView = new HashMap<>();
         mapView.put("enabled", Boolean.TRUE.equals(ClusterSettings.getBoolean(map, "enabled")));

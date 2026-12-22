@@ -95,6 +95,7 @@ public class WebServer {
         OpenAPIController openAPIController = new OpenAPIController(plugin);
         ExtensionsController extensionsController = new ExtensionsController(plugin);
         ExtensionPageController extensionPageController = new ExtensionPageController(plugin);
+        net.opanel.controller.mcp.McpProtocolController mcpProtocolController = new net.opanel.controller.mcp.McpProtocolController(plugin);
 
         // API Routes
         before("/*", beforeController.beforeAll);
@@ -282,6 +283,9 @@ public class WebServer {
                             PANEL_OR_MCP
                     ));
         });
+
+        // MCP streamable HTTP endpoint (stateless JSON-RPC)
+        post("/mcp", mcpProtocolController.handleMcp, PANEL_OR_MCP);
 
         // Open API Controllers
         OpenInfoController openInfoController = new OpenInfoController(plugin);

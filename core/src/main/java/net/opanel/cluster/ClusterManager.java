@@ -56,6 +56,7 @@ public final class ClusterManager {
     private volatile ClusterConfig hubConfig;
     private volatile ClusterNodeConfig nodeConfig;
     private volatile ClusterSettings remoteSettings;
+    private volatile ClusterSettings hubSettings;
 
     private volatile ClusterTransport hubTransport;
     private volatile ClusterTransport nodeTransport;
@@ -126,8 +127,11 @@ public final class ClusterManager {
         if(config == null || !config.enabled) return;
         if(config.redis.host == null || config.redis.host.isBlank()) return;
 
-        hubTransport = new ClusterTransport(config.redis, List.of("status", "reply"), this::onHubMessage);
+        hubSettings = null;
+        hubTransport = new ClusterTransport(config.redis, List.of("status", "reply", ClusterSettings.CHANNEL_SUFFIX), this::onHubMessage);
         hubTransport.start();
+        // Load the cluster settings synchronously so hub-side MCP state is ready right after startup.
+        refreshHubSettings(1500);
         hubTickTask = scheduler.scheduleWithFixedDelay(this::tickHub, 1, 1, TimeUnit.SECONDS);
     }
 
@@ -164,6 +168,7 @@ public final class ClusterManager {
             hubTransport.stop();
             hubTransport = null;
         }
+        hubSettings = null;
         pendingRequests.forEach((id, future) -> future.complete(null));
         pendingRequests.clear();
     }
@@ -238,12 +243,20 @@ public final class ClusterManager {
     }
 
     private void onHubMessage(String channel, String message) {
+        final String prefix = hubConfig.redis.prefix + ":";
+        final String suffix = channel.startsWith(prefix) ? channel.substring(prefix.length()) : channel;
         try {
+            if(ClusterSettings.CHANNEL_SUFFIX.equals(suffix)) {
+                final ClusterSettings settings = ClusterSettings.fromJson(message);
+                if(settings != null) {
+                    hubSettings = settings;
+                }
+                return;
+            }
+
             final JsonObject obj = JsonParser.parseString(message).getAsJsonObject();
             if(!obj.has("protocol") || obj.get("protocol").getAsInt() != PROTOCOL_VERSION) return;
 
-            final String prefix = hubConfig.redis.prefix + ":";
-            final String suffix = channel.startsWith(prefix) ? channel.substring(prefix.length()) : channel;
             if("status".equals(suffix)) {
                 handleNodeStatus(obj);
             } else if("reply".equals(suffix)) {
@@ -444,7 +457,11 @@ public final class ClusterManager {
     public ClusterSettings loadClusterSettings() {
         final ClusterTransport transport = hubTransport;
         if(transport == null) return null;
-        return ClusterSettings.fromJson(transport.get(ClusterSettings.CHANNEL_SUFFIX, 3000));
+        final ClusterSettings settings = ClusterSettings.fromJson(transport.get(ClusterSettings.CHANNEL_SUFFIX, 3000));
+        if(settings != null) {
+            hubSettings = settings;
+        }
+        return settings;
     }
 
     public boolean saveClusterSettings(ClusterSettings settings) {
@@ -453,7 +470,35 @@ public final class ClusterManager {
         final String json = settings.toJson();
         if(!transport.set(ClusterSettings.CHANNEL_SUFFIX, json, 3000)) return false;
         transport.publish(ClusterSettings.CHANNEL_SUFFIX, json);
+        hubSettings = settings;
         return true;
+    }
+
+    private static boolean isApplyToHub(JsonObject mcpSection) {
+        final Boolean apply = ClusterSettings.getBoolean(mcpSection, "applyToHub");
+        return apply == null || apply;
+    }
+
+    /** Merged cluster settings section that applies to the hub itself (defaults only), or null. */
+    private JsonObject getHubEffectiveSection(String section) {
+        final ClusterConfig config = hubConfig;
+        if(config == null || !config.enabled) return null;
+        if(!isHubSupported()) return null;
+        final ClusterSettings settings = hubSettings;
+        if(settings == null) return null;
+        return settings.sectionForNode(null, section);
+    }
+
+    private void refreshHubSettings(int timeoutMs) {
+        final ClusterTransport transport = hubTransport;
+        if(transport == null) return;
+        try {
+            final String raw = transport.get(ClusterSettings.CHANNEL_SUFFIX, timeoutMs);
+            if(raw == null) return;
+            final ClusterSettings settings = ClusterSettings.fromJson(raw);
+            if(settings != null) hubSettings = settings;
+        } catch(Exception ignored) {
+        }
     }
 
     /** Merged cluster settings section for this node, or null when the node is not using cluster settings. */
@@ -467,13 +512,24 @@ public final class ClusterManager {
 
     public boolean isSectionOverridden(String section) {
         final JsonObject sectionObj = getEffectiveSection(section);
-        return sectionObj != null && sectionObj.size() > 0;
+        if(sectionObj != null && sectionObj.size() > 0) return true;
+        if(ClusterSettings.SECTION_MCP.equals(section)) {
+            final JsonObject hubSection = getHubEffectiveSection(section);
+            return hubSection != null && hubSection.size() > 0 && isApplyToHub(hubSection);
+        }
+        return false;
     }
 
     /** Effective MCP configuration: cluster settings override the local file field by field. */
     public McpConfiguration getEffectiveMcpConfig() {
         final McpConfiguration local = Storage.get().getStoredData(StorageKey.MCP_CONFIG);
-        final JsonObject section = getEffectiveSection(ClusterSettings.SECTION_MCP);
+        JsonObject section = getEffectiveSection(ClusterSettings.SECTION_MCP);
+        if(section == null || section.size() == 0) {
+            final JsonObject hubSection = getHubEffectiveSection(ClusterSettings.SECTION_MCP);
+            if(hubSection != null && hubSection.size() > 0 && isApplyToHub(hubSection)) {
+                section = hubSection;
+            }
+        }
         if(section == null || section.size() == 0) return local;
 
         final Boolean enabled = ClusterSettings.getBoolean(section, "enabled");
