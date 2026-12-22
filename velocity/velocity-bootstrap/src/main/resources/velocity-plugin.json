@@ -1,0 +1,16 @@
+{
+  "id": "aaa-opanel-bootstrap",
+  "name": "OPanel Bootstrap",
+  "version": "${version}",
+  "description": "Forces OPanel to load before other Velocity plugins",
+  "url": "https://opanel.cn",
+  "authors": ["DC-Claw", "MengNiang"],
+  "dependencies": [
+    {
+      "id": "opanel",
+      "optional": false
+    }
+  ],
+  "provides": [],
+  "main": "net.opanel.velocity_bootstrap.Main"
+}

@@ -1,0 +1,27 @@
+plugins {
+    id 'java'
+}
+
+// The companion plugin is versioned on its own; only bump this for important changes.
+version = '1.0.0'
+
+base {
+    archivesName = "${rootProject.name}-velocity-bootstrap"
+}
+
+jar {
+    archiveBaseName.set("${rootProject.name}-velocity-bootstrap-build")
+    archiveClassifier.set('')
+    destinationDirectory.set(file("${rootProject.projectDir}/build/libs"))
+}
+
+tasks.named('processResources', ProcessResources) {
+    var replaceProperties = [
+            version: project.version
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching("velocity-plugin.json") {
+        expand replaceProperties + [project: project]
+    }
+}

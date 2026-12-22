@@ -60,6 +60,7 @@ tasks.named('processResources', ProcessResources) {
 
 build {
     dependsOn shadowJar
+    dependsOn ':velocity-bootstrap:build'
 }
 
 java {

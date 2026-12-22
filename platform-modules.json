@@ -144,6 +144,8 @@
     ]
   },
   "velocity": {
-    "velocity-4": []
+    "velocity-4": [
+      "velocity-bootstrap"
+    ]
   }
 }
