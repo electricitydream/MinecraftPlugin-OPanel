@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "節點未連線 Redis",
   "cluster.node.disabled": "節點未啟用",
   "cluster.node.error": "錯誤: {0}",
-  "cluster.node.name-invalid": "節點名稱只能包含字母、數字、底線、點和連字號（1~64 位）"
+  "cluster.node.name-invalid": "節點名稱只能包含字母、數字、底線、點和連字號（1~64 位）",
+
+  "cluster.action.settings": "叢集設定",
+  "cluster.settings.title": "叢集預設設定",
+  "cluster.settings.description": "節點處於叢集模式時依此設定生效；未設定的項目繼續使用節點本地設定。",
+  "cluster.settings.blocked": "未連線到 Redis，無法讀取或儲存叢集設定",
+  "cluster.settings.not-configured": "尚未儲存過叢集設定，節點目前使用各自的本地設定",
+  "cluster.settings.mcp.enabled": "啟用 MCP",
+  "cluster.settings.mcp.token": "存取令牌",
+  "cluster.settings.mcp.token-empty": "未產生存取令牌",
+  "cluster.settings.mcp.generate": "產生令牌",
+  "cluster.settings.mcp.generated": "已產生新的存取令牌，請立即複製儲存（只顯示這一次）",
+  "cluster.settings.map.enabled": "啟用地圖渲染",
+  "cluster.settings.map.hint": "節點重新啟動伺服器後生效",
+  "cluster.settings.fetch.error": "取得叢集設定失敗",
+  "cluster.settings.save.error": "儲存叢集設定失敗",
+  "cluster.settings.hub-only": "僅代理端支援叢集設定",
+  "cluster.settings.redis-disconnected": "叢集 Hub 未連線到 Redis",
+  "cluster.settings.write-failed": "寫入 Redis 失敗",
+  "chat.cluster.target-placeholder": "選擇子服",
+  "chat.cluster.no-node": "沒有已接入的子服節點",
+  "chat.cluster.send.error": "傳送到子服失敗: {0}"
 }

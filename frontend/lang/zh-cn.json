@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "节点未连接 Redis",
   "cluster.node.disabled": "节点未启用",
   "cluster.node.error": "错误: {0}",
-  "cluster.node.name-invalid": "节点名称只能包含字母、数字、下划线、点和连字符（1~64 位）"
+  "cluster.node.name-invalid": "节点名称只能包含字母、数字、下划线、点和连字符（1~64 位）",
+
+  "cluster.action.settings": "集群设置",
+  "cluster.settings.title": "集群默认设置",
+  "cluster.settings.description": "节点处于集群模式时按此设置生效；未配置的项继续使用节点本地配置。",
+  "cluster.settings.blocked": "未连接到 Redis，无法读取或保存集群设置",
+  "cluster.settings.not-configured": "尚未保存过集群设置，节点当前使用各自的本地配置",
+  "cluster.settings.mcp.enabled": "启用 MCP",
+  "cluster.settings.mcp.token": "访问令牌",
+  "cluster.settings.mcp.token-empty": "未生成访问令牌",
+  "cluster.settings.mcp.generate": "生成令牌",
+  "cluster.settings.mcp.generated": "已生成新的访问令牌，请立即复制保存（只显示这一次）",
+  "cluster.settings.map.enabled": "启用地图渲染",
+  "cluster.settings.map.hint": "节点重启服务器后生效",
+  "cluster.settings.fetch.error": "获取集群设置失败",
+  "cluster.settings.save.error": "保存集群设置失败",
+  "cluster.settings.hub-only": "仅代理端支持集群设置",
+  "cluster.settings.redis-disconnected": "集群 Hub 未连接到 Redis",
+  "cluster.settings.write-failed": "写入 Redis 失败",
+  "chat.cluster.target-placeholder": "选择子服",
+  "chat.cluster.no-node": "没有已接入的子服节点",
+  "chat.cluster.send.error": "发送到子服失败: {0}"
 }

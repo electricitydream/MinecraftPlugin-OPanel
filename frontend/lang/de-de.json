@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "Knoten nicht mit Redis verbunden",
   "cluster.node.disabled": "Knoten deaktiviert",
   "cluster.node.error": "Fehler: {0}",
-  "cluster.node.name-invalid": "Knotennamen dürfen nur Buchstaben, Ziffern, Unterstriche, Punkte und Bindestriche enthalten (1–64 Zeichen)"
+  "cluster.node.name-invalid": "Knotennamen dürfen nur Buchstaben, Ziffern, Unterstriche, Punkte und Bindestriche enthalten (1–64 Zeichen)",
+
+  "cluster.action.settings": "Cluster-Einstellungen",
+  "cluster.settings.title": "Standardeinstellungen des Clusters",
+  "cluster.settings.description": "Gilt für Knoten im Cluster-Modus; nicht konfigurierte Elemente nutzen die lokale Konfiguration des Knotens.",
+  "cluster.settings.blocked": "Nicht mit Redis verbunden; Cluster-Einstellungen können nicht gelesen oder gespeichert werden",
+  "cluster.settings.not-configured": "Noch keine Cluster-Einstellungen gespeichert; Knoten nutzen ihre lokale Konfiguration",
+  "cluster.settings.mcp.enabled": "MCP aktivieren",
+  "cluster.settings.mcp.token": "Zugriffstoken",
+  "cluster.settings.mcp.token-empty": "Kein Zugriffstoken erzeugt",
+  "cluster.settings.mcp.generate": "Token erzeugen",
+  "cluster.settings.mcp.generated": "Ein neues Zugriffstoken wurde erzeugt; jetzt kopieren und speichern (wird nur einmal angezeigt)",
+  "cluster.settings.map.enabled": "Kartenrendering aktivieren",
+  "cluster.settings.map.hint": "Wird wirksam, nachdem der Knoten seinen Server neu startet",
+  "cluster.settings.fetch.error": "Cluster-Einstellungen konnten nicht abgerufen werden",
+  "cluster.settings.save.error": "Cluster-Einstellungen konnten nicht gespeichert werden",
+  "cluster.settings.hub-only": "Cluster-Einstellungen sind nur auf Proxy-Servern verfügbar",
+  "cluster.settings.redis-disconnected": "Der Cluster-Hub ist nicht mit Redis verbunden",
+  "cluster.settings.write-failed": "Schreiben in Redis fehlgeschlagen",
+  "chat.cluster.target-placeholder": "Server auswählen",
+  "chat.cluster.no-node": "Keine verbundenen Backend-Knoten",
+  "chat.cluster.send.error": "Senden an {0} fehlgeschlagen"
 }

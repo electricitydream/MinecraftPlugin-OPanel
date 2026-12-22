@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "ノードは Redis に接続されていません",
   "cluster.node.disabled": "ノードは無効です",
   "cluster.node.error": "エラー: {0}",
-  "cluster.node.name-invalid": "ノード名に使えるのは英数字・アンダースコア・ドット・ハイフンのみ（1〜64 文字）"
+  "cluster.node.name-invalid": "ノード名に使えるのは英数字・アンダースコア・ドット・ハイフンのみ（1〜64 文字）",
+
+  "cluster.action.settings": "クラスター設定",
+  "cluster.settings.title": "クラスター既定設定",
+  "cluster.settings.description": "クラスターモードのノードに適用されます。未設定の項目は各ノードのローカル設定を使用します。",
+  "cluster.settings.blocked": "Redis に接続されていないため、クラスター設定を読み書きできません",
+  "cluster.settings.not-configured": "クラスター設定はまだ保存されていません。ノードはローカル設定を使用しています",
+  "cluster.settings.mcp.enabled": "MCP を有効にする",
+  "cluster.settings.mcp.token": "アクセストークン",
+  "cluster.settings.mcp.token-empty": "アクセストークンは未生成です",
+  "cluster.settings.mcp.generate": "トークンを生成",
+  "cluster.settings.mcp.generated": "新しいアクセストークンが生成されました。今すぐコピーして保管してください（表示は一度だけです）",
+  "cluster.settings.map.enabled": "マップ描画を有効にする",
+  "cluster.settings.map.hint": "ノードでサーバーを再起動すると有効になります",
+  "cluster.settings.fetch.error": "クラスター設定の取得に失敗しました",
+  "cluster.settings.save.error": "クラスター設定の保存に失敗しました",
+  "cluster.settings.hub-only": "クラスター設定はプロキシサーバーでのみ利用できます",
+  "cluster.settings.redis-disconnected": "クラスター Hub が Redis に接続されていません",
+  "cluster.settings.write-failed": "Redis への書き込みに失敗しました",
+  "chat.cluster.target-placeholder": "サーバーを選択",
+  "chat.cluster.no-node": "接続されたバックエンドノードがありません",
+  "chat.cluster.send.error": "{0} への送信に失敗しました"
 }

@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "Node not connected to Redis",
   "cluster.node.disabled": "Node disabled",
   "cluster.node.error": "Error: {0}",
-  "cluster.node.name-invalid": "Node name may only contain letters, digits, underscores, dots and hyphens (1-64 characters)"
+  "cluster.node.name-invalid": "Node name may only contain letters, digits, underscores, dots and hyphens (1-64 characters)",
+
+  "cluster.action.settings": "Cluster settings",
+  "cluster.settings.title": "Cluster default settings",
+  "cluster.settings.description": "Applied to nodes running in cluster mode; unconfigured items keep using each node's local configuration.",
+  "cluster.settings.blocked": "Not connected to Redis; cluster settings cannot be read or saved",
+  "cluster.settings.not-configured": "No cluster settings saved yet; nodes are using their local configuration",
+  "cluster.settings.mcp.enabled": "Enable MCP",
+  "cluster.settings.mcp.token": "Access token",
+  "cluster.settings.mcp.token-empty": "No access token generated",
+  "cluster.settings.mcp.generate": "Generate token",
+  "cluster.settings.mcp.generated": "A new access token was generated; copy and save it now (it is shown only once)",
+  "cluster.settings.map.enabled": "Enable map rendering",
+  "cluster.settings.map.hint": "Takes effect after the node restarts its server",
+  "cluster.settings.fetch.error": "Failed to fetch the cluster settings",
+  "cluster.settings.save.error": "Failed to save the cluster settings",
+  "cluster.settings.hub-only": "Cluster settings are only available on proxy servers",
+  "cluster.settings.redis-disconnected": "The cluster hub is not connected to Redis",
+  "cluster.settings.write-failed": "Failed to write to Redis",
+  "chat.cluster.target-placeholder": "Select a server",
+  "chat.cluster.no-node": "No connected backend nodes",
+  "chat.cluster.send.error": "Failed to send to {0}"
 }

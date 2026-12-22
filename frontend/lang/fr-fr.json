@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "Nœud non connecté à Redis",
   "cluster.node.disabled": "Nœud désactivé",
   "cluster.node.error": "Erreur : {0}",
-  "cluster.node.name-invalid": "Le nom du nœud ne peut contenir que des lettres, chiffres, tirets bas, points et tirets (1 à 64 caractères)"
+  "cluster.node.name-invalid": "Le nom du nœud ne peut contenir que des lettres, chiffres, tirets bas, points et tirets (1 à 64 caractères)",
+
+  "cluster.action.settings": "Paramètres du cluster",
+  "cluster.settings.title": "Paramètres par défaut du cluster",
+  "cluster.settings.description": "Appliqués aux nœuds en mode cluster ; les éléments non configurés utilisent la configuration locale du nœud.",
+  "cluster.settings.blocked": "Non connecté à Redis ; impossible de lire ou d'enregistrer les paramètres du cluster",
+  "cluster.settings.not-configured": "Aucun paramètre de cluster enregistré ; les nœuds utilisent leur configuration locale",
+  "cluster.settings.mcp.enabled": "Activer MCP",
+  "cluster.settings.mcp.token": "Jeton d'accès",
+  "cluster.settings.mcp.token-empty": "Aucun jeton d'accès généré",
+  "cluster.settings.mcp.generate": "Générer un jeton",
+  "cluster.settings.mcp.generated": "Un nouveau jeton d'accès a été généré ; copiez-le et enregistrez-le maintenant (affiché une seule fois)",
+  "cluster.settings.map.enabled": "Activer le rendu de la carte",
+  "cluster.settings.map.hint": "Prend effet après le redémarrage du serveur du nœud",
+  "cluster.settings.fetch.error": "Impossible de récupérer les paramètres du cluster",
+  "cluster.settings.save.error": "Impossible d'enregistrer les paramètres du cluster",
+  "cluster.settings.hub-only": "Les paramètres du cluster ne sont disponibles que sur les serveurs proxy",
+  "cluster.settings.redis-disconnected": "Le hub du cluster n'est pas connecté à Redis",
+  "cluster.settings.write-failed": "Échec de l'écriture dans Redis",
+  "chat.cluster.target-placeholder": "Choisir un serveur",
+  "chat.cluster.no-node": "Aucun nœud backend connecté",
+  "chat.cluster.send.error": "Échec de l'envoi vers {0}"
 }

@@ -447,6 +447,21 @@ export interface ClusterNodeConfigResponse {
   prefix: string
 }
 
+export interface ClusterSettingsResponse {
+  configured: boolean
+  connected: boolean
+  defaults: {
+    mcp: {
+      enabled: boolean
+      tokenSet: boolean
+      maskedToken: string | null
+    }
+    map: {
+      enabled: boolean
+    }
+  }
+}
+
 export interface ClusterServerDetail extends ClusterServer {
   players: Record<string, unknown>[] | null
 }

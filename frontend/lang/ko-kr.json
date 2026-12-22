@@ -916,5 +916,26 @@
   "cluster.node.disconnected": "노드가 Redis에 연결되지 않음",
   "cluster.node.disabled": "노드 비활성화됨",
   "cluster.node.error": "오류: {0}",
-  "cluster.node.name-invalid": "노드 이름에는 영문자, 숫자, 밑줄, 점, 하이픈만 사용할 수 있습니다(1~64자)"
+  "cluster.node.name-invalid": "노드 이름에는 영문자, 숫자, 밑줄, 점, 하이픈만 사용할 수 있습니다(1~64자)",
+
+  "cluster.action.settings": "클러스터 설정",
+  "cluster.settings.title": "클러스터 기본 설정",
+  "cluster.settings.description": "클러스터 모드의 노드에 적용됩니다. 설정하지 않은 항목은 각 노드의 로컬 설정을 사용합니다.",
+  "cluster.settings.blocked": "Redis에 연결되지 않아 클러스터 설정을 읽거나 저장할 수 없습니다",
+  "cluster.settings.not-configured": "저장된 클러스터 설정이 없습니다. 노드는 로컬 설정을 사용합니다",
+  "cluster.settings.mcp.enabled": "MCP 활성화",
+  "cluster.settings.mcp.token": "액세스 토큰",
+  "cluster.settings.mcp.token-empty": "생성된 액세스 토큰 없음",
+  "cluster.settings.mcp.generate": "토큰 생성",
+  "cluster.settings.mcp.generated": "새 액세스 토큰이 생성되었습니다. 지금 복사해 보관하세요(한 번만 표시됨)",
+  "cluster.settings.map.enabled": "지도 렌더링 활성화",
+  "cluster.settings.map.hint": "노드에서 서버를 재시작한 후 적용됩니다",
+  "cluster.settings.fetch.error": "클러스터 설정을 가져오지 못했습니다",
+  "cluster.settings.save.error": "클러스터 설정 저장 실패",
+  "cluster.settings.hub-only": "클러스터 설정은 프록시 서버에서만 사용할 수 있습니다",
+  "cluster.settings.redis-disconnected": "클러스터 허브가 Redis에 연결되지 않았습니다",
+  "cluster.settings.write-failed": "Redis에 쓰기 실패",
+  "chat.cluster.target-placeholder": "서버 선택",
+  "chat.cluster.no-node": "연결된 백엔드 노드가 없습니다",
+  "chat.cluster.send.error": "{0}(으)로 전송 실패"
 }

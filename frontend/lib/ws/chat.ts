@@ -15,8 +15,10 @@ export type ChatMessageType = (
   "init"
   | "message"
   | "clear"
+  | "send-failed"
   /* client packet */
   | "send"
+  | "send-to"
 );
 
 export class ChatClient extends WebSocketClient<ChatMessageType> {

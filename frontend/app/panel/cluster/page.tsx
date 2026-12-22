@@ -2,7 +2,7 @@
 
 import type { ClusterOverviewResponse, ClusterServer } from "@/lib/types";
 import { useContext, useEffect, useRef, useState } from "react";
-import { Network, RefreshCw, Settings2 } from "lucide-react";
+import { Network, RefreshCw, Settings2, SlidersHorizontal } from "lucide-react";
 import { format } from "date-format-parse";
 import { SubPage } from "../sub-page";
 import { $ } from "@/lib/i18n";
@@ -16,6 +16,7 @@ import { emitter } from "@/lib/emitter";
 import { useLoadingDone } from "@/hooks/use-loading-done";
 import { ClusterServerSheet } from "./server-sheet";
 import { RedisConfigDialog } from "./redis-config-dialog";
+import { ClusterSettingsDialog } from "./settings-dialog";
 import { ClusterNodePanel } from "./node-config";
 
 const POLL_INTERVAL_MS = 4000;
@@ -88,6 +89,7 @@ function ClusterHubPanel({
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const redis = overview?.redis;
   let statusText = $("cluster.status.redis-disabled");
@@ -111,6 +113,10 @@ function ClusterHubPanel({
           )}
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
+            <SlidersHorizontal />
+            {$("cluster.action.settings")}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setConfigOpen(true)}>
             <Settings2 />
             {$("cluster.action.configure")}
@@ -155,6 +161,10 @@ function ClusterHubPanel({
         open={configOpen}
         onOpenChange={setConfigOpen}
         onSaved={onRefresh}/>
+
+      <ClusterSettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}/>
     </>
   );
 }

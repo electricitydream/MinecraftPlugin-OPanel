@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChatMessage } from "@/lib/ws/chat";
+import type { ClusterOverviewResponse } from "@/lib/types";
 import {
   useContext,
   useEffect,
@@ -9,9 +10,18 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownToLine, ArrowUp, BrushCleaning, History, MessageSquareMore } from "lucide-react";
+import { toast } from "sonner";
 import { v7 as uuidv7 } from "uuid";
 import { SubPage } from "../sub-page";
 import { Alert } from "@/components/alert";
+import { sendGetRequest } from "@/lib/api";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -33,7 +43,7 @@ import { SearchDialog } from "./search-dialog";
 
 const MAX_CHAT_MESSAGES = 3000;
 
-function ChatView() {
+function ChatView({ withCluster }: { withCluster: boolean }) {
   const client = useWebSocket(ChatClient);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -43,6 +53,8 @@ function ChatView() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [targets, setTargets] = useState<string[]>([]);
+  const [target, setTarget] = useState("");
 
   const scrollToLatest = (smooth = false) => {
     const elem = viewportRef.current;
@@ -57,7 +69,12 @@ function ChatView() {
     const trimmed = inputRef.current.value.trim();
     if(!trimmed) return;
 
-    client.send("send", stringToBase64(trimmed));
+    if(withCluster) {
+      if(!target) return;
+      client.send("send-to", { server: target, text: stringToBase64(trimmed) });
+    } else {
+      client.send("send", stringToBase64(trimmed));
+    }
     inputRef.current.value = "";
     inputRef.current.focus();
   };
@@ -126,7 +143,32 @@ function ChatView() {
       setAwayFromBottom(false);
       setMessages([]);
     });
+
+    client.subscribe("send-failed", (server: string) => {
+      toast.error($("chat.cluster.send.error", server));
+    });
   }, [client]);
+
+  useEffect(() => {
+    if(!withCluster) return;
+
+    const fetchTargets = async () => {
+      try {
+        const res = await sendGetRequest<ClusterOverviewResponse>("/api/cluster");
+        const names = (res.servers ?? [])
+          .filter((server) => Boolean(server.node?.connected))
+          .map((server) => server.name);
+        setTargets(names);
+        setTarget((current) => (names.includes(current) ? current : (names[0] ?? "")));
+      } catch {
+        // Keep the previous target list on transient failures
+      }
+    };
+
+    fetchTargets();
+    const timer = setInterval(fetchTargets, 8000);
+    return () => clearInterval(timer);
+  }, [withCluster]);
 
   useEffect(() => {
     if(followLatestRef.current) scrollToLatest();
@@ -185,6 +227,24 @@ function ChatView() {
           )}
         </div>
         <div className="shrink-0 p-3 pt-2 flex gap-2">
+          {withCluster && (
+            <Select value={target} onValueChange={setTarget}>
+              <SelectTrigger className="w-32 rounded-sm!" aria-label={$("chat.cluster.target-placeholder")}>
+                <SelectValue placeholder={$("chat.cluster.target-placeholder")}/>
+              </SelectTrigger>
+              <SelectContent>
+                {
+                  targets.length === 0
+                  ? (
+                    <SelectItem value="__none__" disabled>{$("chat.cluster.no-node")}</SelectItem>
+                  )
+                  : targets.map((name) => (
+                    <SelectItem key={name} value={name}>{name}</SelectItem>
+                  ))
+                }
+              </SelectContent>
+            </Select>
+          )}
           <Input
             className="flex-1 w-full rounded-sm"
             aria-label={$("chat.input.placeholder")}
@@ -224,6 +284,7 @@ function ChatView() {
             className="cursor-pointer"
             title={$("chat.send")}
             aria-label={$("chat.send")}
+            disabled={withCluster && !target}
             onClick={() => handleSend()}>
             <ArrowUp />
           </Button>
@@ -245,5 +306,5 @@ export default function ChatPage() {
 
   if(!versionCtx || isPumpkin(versionCtx.serverType)) return <></>;
 
-  return <ChatView />;
+  return <ChatView withCluster={Boolean(versionCtx.cluster)}/>;
 }
