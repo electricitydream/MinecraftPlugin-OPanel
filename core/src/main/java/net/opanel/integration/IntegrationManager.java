@@ -12,11 +12,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Server plugin integrations shown in the "Integrations" sidebar.
@@ -33,8 +30,6 @@ public final class IntegrationManager {
             new IntegrationDef("plan", "Plan", "Plan"),
             new IntegrationDef("litebans", "LiteBans", "LiteBans")
     );
-
-    private static final long LP_TIMEOUT_SECONDS = 10;
 
     private IntegrationManager() {}
 
@@ -80,44 +75,6 @@ public final class IntegrationManager {
             }
         }
         return entry;
-    }
-
-    /* ================= LuckPerms mutations ================= */
-
-    public static void createLuckPermsGroup(OPanel plugin, String name) throws Exception {
-        final LuckPermsHandle lp = LuckPermsHandle.create(plugin);
-        lp.await(lp.groupManagerApi.getMethod("createAndLoadGroup", String.class).invoke(lp.groupManager, name));
-    }
-
-    public static void deleteLuckPermsGroup(OPanel plugin, String name) throws Exception {
-        final LuckPermsHandle lp = LuckPermsHandle.create(plugin);
-        final Object group = lp.loadGroup(name);
-        lp.await(lp.groupManagerApi.getMethod("deleteGroup", lp.groupApi).invoke(lp.groupManager, group));
-    }
-
-    public static void addLuckPermsNode(OPanel plugin, String groupName, String key, boolean value) throws Exception {
-        final LuckPermsHandle lp = LuckPermsHandle.create(plugin);
-        final Object group = lp.loadGroup(groupName);
-        final Object node = lp.buildNode(key, value);
-        lp.nodeMapApi.getMethod("add", lp.nodeApi).invoke(lp.data(group), node);
-        lp.saveGroup(group);
-    }
-
-    public static void removeLuckPermsNode(OPanel plugin, String groupName, String key, boolean value) throws Exception {
-        final LuckPermsHandle lp = LuckPermsHandle.create(plugin);
-        final Object group = lp.loadGroup(groupName);
-        Object target = null;
-        for(Object node : lp.nodesOf(group)) {
-            final String nodeKey = (String) lp.nodeApi.getMethod("getKey").invoke(node);
-            final boolean nodeValue = (Boolean) lp.nodeApi.getMethod("getValue").invoke(node);
-            if(key.equals(nodeKey) && nodeValue == value) {
-                target = node;
-                break;
-            }
-        }
-        if(target == null) throw new IllegalArgumentException("Permission node not found.");
-        lp.nodeMapApi.getMethod("remove", lp.nodeApi).invoke(lp.data(group), target);
-        lp.saveGroup(group);
     }
 
     /* ================= Collectors ================= */
@@ -287,7 +244,7 @@ public final class IntegrationManager {
         return null;
     }
 
-    public static String errorMessage(Throwable t) {
+    private static String errorMessage(Throwable t) {
         Throwable cause = t;
         while((cause instanceof ExecutionException || cause instanceof java.lang.reflect.InvocationTargetException)
                 && cause.getCause() != null) {
@@ -307,8 +264,6 @@ public final class IntegrationManager {
         final Class<?> permissionHolderApi;
         final Class<?> userApi;
         final Class<?> nodeApi;
-        final Class<?> nodeMapApi;
-        final Class<?> nodeBuilderApi;
         final Object groupManager;
         final Object userManager;
 
@@ -320,8 +275,6 @@ public final class IntegrationManager {
             this.permissionHolderApi = Class.forName("net.luckperms.api.model.PermissionHolder", true, cl);
             this.userApi = Class.forName("net.luckperms.api.model.user.User", true, cl);
             this.nodeApi = Class.forName("net.luckperms.api.node.Node", true, cl);
-            this.nodeMapApi = Class.forName("net.luckperms.api.model.data.NodeMap", true, cl);
-            this.nodeBuilderApi = Class.forName("net.luckperms.api.node.NodeBuilder", true, cl);
             this.groupManager = lpApi.getMethod("getGroupManager").invoke(luckPerms);
             this.userManager = lpApi.getMethod("getUserManager").invoke(luckPerms);
         }
@@ -339,43 +292,12 @@ public final class IntegrationManager {
             return new LuckPermsHandle(cl, luckPerms);
         }
 
-        Object await(Object future) throws Exception {
-            if(future instanceof CompletableFuture<?> completable) {
-                return completable.get(LP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            }
-            return future;
-        }
-
-        Object loadGroup(String name) throws Exception {
-            final Object future = groupManagerApi.getMethod("loadGroup", String.class).invoke(groupManager, name);
-            final Object result = await(future);
-            final Optional<?> optional = (Optional<?>) result;
-            if(optional == null || optional.isEmpty()) {
-                throw new IllegalArgumentException("Group not found: " + name);
-            }
-            return optional.get();
-        }
-
-        void saveGroup(Object group) throws Exception {
-            await(groupManagerApi.getMethod("saveGroup", groupApi).invoke(groupManager, group));
-        }
-
         String groupName(Object group) throws Exception {
             return (String) groupApi.getMethod("getName").invoke(group);
         }
 
         Collection<?> nodesOf(Object holder) throws Exception {
             return (Collection<?>) permissionHolderApi.getMethod("getNodes").invoke(holder);
-        }
-
-        Object data(Object holder) throws Exception {
-            return permissionHolderApi.getMethod("data").invoke(holder);
-        }
-
-        Object buildNode(String key, boolean value) throws Exception {
-            final Object builder = nodeApi.getMethod("builder", String.class).invoke(null, key);
-            final Object valueBuilder = nodeBuilderApi.getMethod("value", boolean.class).invoke(builder, value);
-            return nodeBuilderApi.getMethod("build").invoke(valueBuilder);
         }
     }
 }
