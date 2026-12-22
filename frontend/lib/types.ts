@@ -424,7 +424,27 @@ export interface ClusterOverviewResponse {
     connected: boolean
     error: string | null
   }
+  node: {
+    enabled: boolean
+    name: string
+    interval: number
+    connected: boolean
+    error: string | null
+  }
   servers: ClusterServer[]
+}
+
+export interface ClusterNodeConfigResponse {
+  enabled: boolean
+  node: string
+  interval: number
+  host: string
+  port: number
+  username: string
+  passwordSet: boolean
+  database: number
+  ssl: boolean
+  prefix: string
 }
 
 export interface ClusterServerDetail extends ClusterServer {

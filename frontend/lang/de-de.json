@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "„{1}“ auf {0} ausführen?",
   "cluster.server.detail.error": "Serverdetails konnten nicht abgerufen werden",
   "cluster.server.no-node": "Für diesen Backend-Server ist kein Knoten verbunden; es werden nur Proxy-Infos angezeigt.",
-  "cluster.server.unknown": "Unbekannt"
+  "cluster.server.unknown": "Unbekannt",
+
+  "cluster.node.title": "Cluster-Knoten",
+  "cluster.node.description": "Diesen Server als Knoten in den OPanel-Cluster einbinden: Status über Redis an den Hub melden und Befehle empfangen.",
+  "cluster.node.enabled": "Cluster-Knoten aktivieren",
+  "cluster.node.name": "Knotenname",
+  "cluster.node.name-hint": "Muss mit dem Namen dieses Servers in der velocity.toml des Hubs übereinstimmen",
+  "cluster.node.interval": "Meldeintervall (Sekunden)",
+  "cluster.node.connected": "Knoten mit Redis verbunden",
+  "cluster.node.disconnected": "Knoten nicht mit Redis verbunden",
+  "cluster.node.disabled": "Knoten deaktiviert",
+  "cluster.node.error": "Fehler: {0}",
+  "cluster.node.name-invalid": "Knotennamen dürfen nur Buchstaben, Ziffern, Unterstriche, Punkte und Bindestriche enthalten (1–64 Zeichen)"
 }

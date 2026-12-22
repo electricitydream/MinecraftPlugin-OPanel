@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "Exécuter « {1} » sur {0} ?",
   "cluster.server.detail.error": "Impossible de récupérer les détails du serveur",
   "cluster.server.no-node": "Ce serveur backend n'a aucun nœud connecté ; seules les infos du proxy sont affichées.",
-  "cluster.server.unknown": "Inconnu"
+  "cluster.server.unknown": "Inconnu",
+
+  "cluster.node.title": "Nœud du cluster",
+  "cluster.node.description": "Rejoindre le cluster OPanel en tant que nœud : rapporter l'état et recevoir des commandes via Redis.",
+  "cluster.node.enabled": "Activer le nœud du cluster",
+  "cluster.node.name": "Nom du nœud",
+  "cluster.node.name-hint": "Doit correspondre au nom de ce serveur dans le velocity.toml du hub",
+  "cluster.node.interval": "Intervalle de rapport (secondes)",
+  "cluster.node.connected": "Nœud connecté à Redis",
+  "cluster.node.disconnected": "Nœud non connecté à Redis",
+  "cluster.node.disabled": "Nœud désactivé",
+  "cluster.node.error": "Erreur : {0}",
+  "cluster.node.name-invalid": "Le nom du nœud ne peut contenir que des lettres, chiffres, tirets bas, points et tirets (1 à 64 caractères)"
 }

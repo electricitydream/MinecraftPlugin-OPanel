@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "Run \"{1}\" on {0}?",
   "cluster.server.detail.error": "Failed to fetch the server details",
   "cluster.server.no-node": "This backend has no node connected; only proxy-level information is shown.",
-  "cluster.server.unknown": "Unknown"
+  "cluster.server.unknown": "Unknown",
+
+  "cluster.node.title": "Cluster node",
+  "cluster.node.description": "Join this server to the OPanel cluster as a node: report status and receive commands through Redis.",
+  "cluster.node.enabled": "Enable cluster node",
+  "cluster.node.name": "Node name",
+  "cluster.node.name-hint": "Must match this server's name in the Hub's velocity.toml",
+  "cluster.node.interval": "Report interval (seconds)",
+  "cluster.node.connected": "Node connected to Redis",
+  "cluster.node.disconnected": "Node not connected to Redis",
+  "cluster.node.disabled": "Node disabled",
+  "cluster.node.error": "Error: {0}",
+  "cluster.node.name-invalid": "Node name may only contain letters, digits, underscores, dots and hyphens (1-64 characters)"
 }

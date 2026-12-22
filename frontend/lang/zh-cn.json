@@ -849,7 +849,7 @@
   "settings.update.download-update": "下载更新",
   "settings.reset": "恢复默认设置",
 
-  "sidebar.server.cluster": "子服集群",
+  "sidebar.server.cluster": "集群",
   "cluster.title": "子服集群",
   "cluster.description": "集中查看并管理通过 Redis 接入的子服节点。",
   "cluster.fetch.error": "获取集群状态失败",
@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "确认对 {0} 执行「{1}」？",
   "cluster.server.detail.error": "获取子服详情失败",
   "cluster.server.no-node": "该子服未接入节点，仅显示代理层信息。",
-  "cluster.server.unknown": "未知"
+  "cluster.server.unknown": "未知",
+
+  "cluster.node.title": "集群节点",
+  "cluster.node.description": "将本服作为节点接入 OPanel 集群：通过 Redis 向 Hub 上报状态并接收指令。",
+  "cluster.node.enabled": "启用集群节点",
+  "cluster.node.name": "节点名称",
+  "cluster.node.name-hint": "需与 Hub 端 velocity.toml 中该子服的名称一致",
+  "cluster.node.interval": "上报间隔（秒）",
+  "cluster.node.connected": "节点已连接 Redis",
+  "cluster.node.disconnected": "节点未连接 Redis",
+  "cluster.node.disabled": "节点未启用",
+  "cluster.node.error": "错误: {0}",
+  "cluster.node.name-invalid": "节点名称只能包含字母、数字、下划线、点和连字符（1~64 位）"
 }

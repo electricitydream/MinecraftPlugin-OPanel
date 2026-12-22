@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "{0} で「{1}」を実行しますか？",
   "cluster.server.detail.error": "サーバー詳細の取得に失敗しました",
   "cluster.server.no-node": "このバックエンドにはノードが接続されていません。プロキシ層の情報のみ表示します。",
-  "cluster.server.unknown": "不明"
+  "cluster.server.unknown": "不明",
+
+  "cluster.node.title": "クラスターノード",
+  "cluster.node.description": "このサーバーを OPanel クラスターのノードとして参加させ、Redis 経由でハブへ状態を報告しコマンドを受け取ります。",
+  "cluster.node.enabled": "クラスターノードを有効にする",
+  "cluster.node.name": "ノード名",
+  "cluster.node.name-hint": "ハブ側の velocity.toml にあるこのサーバーの名前と一致させてください",
+  "cluster.node.interval": "報告間隔（秒）",
+  "cluster.node.connected": "ノードは Redis に接続済み",
+  "cluster.node.disconnected": "ノードは Redis に接続されていません",
+  "cluster.node.disabled": "ノードは無効です",
+  "cluster.node.error": "エラー: {0}",
+  "cluster.node.name-invalid": "ノード名に使えるのは英数字・アンダースコア・ドット・ハイフンのみ（1〜64 文字）"
 }

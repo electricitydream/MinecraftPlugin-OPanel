@@ -8,6 +8,7 @@ import io.javalin.http.HttpStatus;
 import net.opanel.OPanel;
 import net.opanel.cluster.ClusterConfig;
 import net.opanel.cluster.ClusterManager;
+import net.opanel.cluster.ClusterNodeConfig;
 import net.opanel.controller.BaseController;
 import net.opanel.exception.StorageWriteException;
 
@@ -15,9 +16,11 @@ import java.util.HashMap;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 public class ClusterController extends BaseController {
     private static final Set<String> ACTIONS = Set.of("reload", "restart", "stop");
+    private static final Pattern NODE_NAME_PATTERN = Pattern.compile("^[A-Za-z0-9_.-]{1,64}$");
 
     public ClusterController(OPanel plugin) {
         super(plugin);
@@ -104,6 +107,107 @@ public class ClusterController extends BaseController {
 
         try {
             plugin.getClusterManager().updateHubConfig(next);
+            sendResponse(ctx, HttpStatus.OK);
+        } catch(StorageWriteException e) {
+            sendStorageWriteError(ctx, e);
+        }
+    };
+
+    public Handler getClusterNodeConfig = ctx -> {
+        ClusterNodeConfig config = plugin.getClusterManager().getNodeConfig();
+        HashMap<String, Object> obj = new HashMap<>();
+        obj.put("enabled", config.enabled);
+        obj.put("node", config.node);
+        obj.put("interval", Math.max(1, config.interval));
+        obj.put("host", config.redis.host);
+        obj.put("port", config.redis.port);
+        obj.put("username", config.redis.username);
+        obj.put("passwordSet", config.redis.password != null && !config.redis.password.isEmpty());
+        obj.put("database", config.redis.database);
+        obj.put("ssl", config.redis.ssl);
+        obj.put("prefix", config.redis.prefix);
+        sendResponse(ctx, obj);
+    };
+
+    public Handler updateClusterNodeConfig = ctx -> {
+        JsonObject body;
+        try {
+            body = JsonParser.parseString(ctx.body()).getAsJsonObject();
+        } catch(Exception e) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid request body.");
+            return;
+        }
+
+        ClusterNodeConfig current = plugin.getClusterManager().getNodeConfig();
+        ClusterNodeConfig next = new ClusterNodeConfig();
+        next.enabled = current.enabled;
+        next.node = current.node;
+        next.interval = current.interval;
+        next.redis = current.redis.copy();
+
+        try {
+            if(body.has("enabled") && !body.get("enabled").isJsonNull()) {
+                next.enabled = body.get("enabled").getAsBoolean();
+            }
+            if(body.has("node") && !body.get("node").isJsonNull()) {
+                next.node = body.get("node").getAsString().trim();
+            }
+            if(body.has("interval") && !body.get("interval").isJsonNull()) {
+                next.interval = body.get("interval").getAsInt();
+            }
+            if(body.has("host") && !body.get("host").isJsonNull()) {
+                next.redis.host = body.get("host").getAsString().trim();
+            }
+            if(body.has("port") && !body.get("port").isJsonNull()) {
+                next.redis.port = body.get("port").getAsInt();
+            }
+            if(body.has("username") && !body.get("username").isJsonNull()) {
+                next.redis.username = body.get("username").getAsString().trim();
+            }
+            if(body.has("password") && !body.get("password").isJsonNull()) {
+                next.redis.password = body.get("password").getAsString();
+            }
+            if(body.has("database") && !body.get("database").isJsonNull()) {
+                next.redis.database = body.get("database").getAsInt();
+            }
+            if(body.has("ssl") && !body.get("ssl").isJsonNull()) {
+                next.redis.ssl = body.get("ssl").getAsBoolean();
+            }
+            if(body.has("prefix") && !body.get("prefix").isJsonNull()) {
+                next.redis.prefix = body.get("prefix").getAsString().trim();
+            }
+        } catch(UnsupportedOperationException | IllegalStateException | NumberFormatException e) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid request body.");
+            return;
+        }
+
+        if(next.redis.host == null || next.redis.host.isBlank()) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Redis host is missing.");
+            return;
+        }
+        if(next.redis.port < 1 || next.redis.port > 65535) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid Redis port.");
+            return;
+        }
+        if(next.redis.database < 0) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid Redis database.");
+            return;
+        }
+        if(next.redis.prefix == null || next.redis.prefix.isBlank() || next.redis.prefix.length() > 64) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid channel prefix.");
+            return;
+        }
+        if(next.interval < 1 || next.interval > 3600) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid report interval.");
+            return;
+        }
+        if(next.enabled && (next.node == null || !NODE_NAME_PATTERN.matcher(next.node).matches())) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid node name.");
+            return;
+        }
+
+        try {
+            plugin.getClusterManager().updateNodeConfig(next);
             sendResponse(ctx, HttpStatus.OK);
         } catch(StorageWriteException e) {
             sendStorageWriteError(ctx, e);

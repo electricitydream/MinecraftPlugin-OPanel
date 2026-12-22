@@ -62,8 +62,7 @@ const serverGroupItems: SidebarItemDef[] = [
   {
     name: $("sidebar.server.cluster"),
     url: "/panel/cluster",
-    icon: Network,
-    condition: ({ cluster }) => Boolean(cluster)
+    icon: Network
   },
   {
     name: $("sidebar.server.map"),

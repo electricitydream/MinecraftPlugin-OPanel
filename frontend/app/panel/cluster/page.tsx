@@ -2,7 +2,6 @@
 
 import type { ClusterOverviewResponse, ClusterServer } from "@/lib/types";
 import { useContext, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Network, RefreshCw, Settings2 } from "lucide-react";
 import { format } from "date-format-parse";
 import { SubPage } from "../sub-page";
@@ -17,6 +16,7 @@ import { emitter } from "@/lib/emitter";
 import { useLoadingDone } from "@/hooks/use-loading-done";
 import { ClusterServerSheet } from "./server-sheet";
 import { RedisConfigDialog } from "./redis-config-dialog";
+import { ClusterNodePanel } from "./node-config";
 
 const POLL_INTERVAL_MS = 4000;
 
@@ -79,52 +79,15 @@ function ServerCard({
   );
 }
 
-export default function ClusterPage() {
-  const { push } = useRouter();
-  const versionCtx = useContext(VersionContext);
-  const [overview, setOverview] = useState<ClusterOverviewResponse | null>(null);
+function ClusterHubPanel({
+  overview,
+  onRefresh
+}: {
+  overview: ClusterOverviewResponse | null
+  onRefresh: () => void
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
-  const errorShownRef = useRef(false);
-
-  const fetchOverview = async (silent = false) => {
-    try {
-      const res = await sendGetRequest<ClusterOverviewResponse>("/api/cluster");
-      setOverview(res);
-      errorShownRef.current = false;
-    } catch (e: any) {
-      if(silent || errorShownRef.current) return;
-      errorShownRef.current = true;
-      toastError(e, $("cluster.fetch.error"), [
-        [401, $("common.error.401")],
-        [500, $("common.error.500")]
-      ]);
-    } finally {
-      emitter.emit("loading-done");
-    }
-  };
-
-  useEffect(() => {
-    if(versionCtx && !versionCtx.cluster) {
-      push("/panel/dashboard");
-    }
-  }, [versionCtx, push]);
-
-  useEffect(() => {
-    fetchOverview();
-    const timer = setInterval(() => fetchOverview(true), POLL_INTERVAL_MS);
-    emitter.on("refresh-data", () => fetchOverview());
-
-    return () => {
-      clearInterval(timer);
-      emitter.removeAllListeners("refresh-data");
-    };
-  // oxlint-disable-next-line react/exhaustive-deps
-  }, [versionCtx]);
-
-  useLoadingDone();
-
-  if(!versionCtx || !versionCtx.cluster) return <></>;
 
   const redis = overview?.redis;
   let statusText = $("cluster.status.redis-disabled");
@@ -133,12 +96,7 @@ export default function ClusterPage() {
   }
 
   return (
-    <SubPage
-      title={$("cluster.title")}
-      description={$("cluster.description")}
-      category={$("sidebar.server")}
-      icon={<Network />}
-      pageClassName="gap-4">
+    <>
       <div className="flex flex-wrap justify-between items-center gap-2">
         <div className="flex items-center gap-2 text-sm">
           <span className={cn(
@@ -161,7 +119,7 @@ export default function ClusterPage() {
             variant="ghost"
             size="icon"
             title={$("cluster.action.refresh")}
-            onClick={() => fetchOverview()}>
+            onClick={onRefresh}>
             <RefreshCw />
           </Button>
         </div>
@@ -191,12 +149,68 @@ export default function ClusterPage() {
         onOpenChange={(open) => {
           if(!open) setSelected(null);
         }}
-        onChanged={() => fetchOverview(true)}/>
+        onChanged={onRefresh}/>
 
       <RedisConfigDialog
         open={configOpen}
         onOpenChange={setConfigOpen}
-        onSaved={() => fetchOverview(true)}/>
+        onSaved={onRefresh}/>
+    </>
+  );
+}
+
+export default function ClusterPage() {
+  const versionCtx = useContext(VersionContext);
+  const [overview, setOverview] = useState<ClusterOverviewResponse | null>(null);
+  const errorShownRef = useRef(false);
+
+  const fetchOverview = async (silent = false) => {
+    try {
+      const res = await sendGetRequest<ClusterOverviewResponse>("/api/cluster");
+      setOverview(res);
+      errorShownRef.current = false;
+    } catch (e: any) {
+      if(silent || errorShownRef.current) return;
+      errorShownRef.current = true;
+      toastError(e, $("cluster.fetch.error"), [
+        [401, $("common.error.401")],
+        [500, $("common.error.500")]
+      ]);
+    } finally {
+      emitter.emit("loading-done");
+    }
+  };
+
+  useEffect(() => {
+    fetchOverview();
+    const timer = setInterval(() => fetchOverview(true), POLL_INTERVAL_MS);
+    emitter.on("refresh-data", () => fetchOverview());
+
+    return () => {
+      clearInterval(timer);
+      emitter.removeAllListeners("refresh-data");
+    };
+  // oxlint-disable-next-line react/exhaustive-deps
+  }, [versionCtx]);
+
+  useLoadingDone();
+
+  if(!versionCtx) return <></>;
+
+  const hubSupported = Boolean(versionCtx.cluster);
+
+  return (
+    <SubPage
+      title={hubSupported ? $("cluster.title") : $("cluster.node.title")}
+      description={hubSupported ? $("cluster.description") : $("cluster.node.description")}
+      category={$("sidebar.server")}
+      icon={<Network />}
+      pageClassName="gap-4">
+      {
+        hubSupported
+        ? <ClusterHubPanel overview={overview} onRefresh={() => fetchOverview(true)}/>
+        : <ClusterNodePanel overview={overview} onSaved={() => fetchOverview(true)}/>
+      }
     </SubPage>
   );
 }

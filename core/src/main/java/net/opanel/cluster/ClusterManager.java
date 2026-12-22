@@ -104,6 +104,12 @@ public final class ClusterManager {
         if(started) applyHub();
     }
 
+    public synchronized void updateNodeConfig(ClusterNodeConfig newConfig) throws StorageWriteException {
+        Storage.get().setStoredData(StorageKey.CLUSTER_NODE_CONFIG, newConfig);
+        nodeConfig = newConfig;
+        if(started) applyNode();
+    }
+
     public synchronized void shutdown() {
         started = false;
         stopHub();
@@ -290,6 +296,17 @@ public final class ClusterManager {
         obj.put("enabled", config != null && config.enabled);
         obj.put("hubSupported", isHubSupported());
         obj.put("redis", redis);
+
+        final ClusterNodeConfig nodeConfigSnapshot = nodeConfig;
+        final ClusterTransport nodeTransportSnapshot = nodeTransport;
+        final HashMap<String, Object> node = new HashMap<>();
+        node.put("enabled", nodeConfigSnapshot != null && nodeConfigSnapshot.enabled);
+        node.put("name", getNodeName());
+        node.put("interval", nodeConfigSnapshot != null ? Math.max(1, nodeConfigSnapshot.interval) : 5);
+        node.put("connected", nodeTransportSnapshot != null && nodeTransportSnapshot.isConnected());
+        node.put("error", nodeTransportSnapshot != null ? nodeTransportSnapshot.getLastError() : null);
+        obj.put("node", node);
+
         obj.put("servers", getServersSummary());
         return obj;
     }

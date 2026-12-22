@@ -849,7 +849,7 @@
   "settings.update.download-update": "下載更新",
   "settings.reset": "還原預設",
 
-  "sidebar.server.cluster": "子服叢集",
+  "sidebar.server.cluster": "叢集",
   "cluster.title": "子服叢集",
   "cluster.description": "集中檢視並管理透過 Redis 接入的子服節點。",
   "cluster.fetch.error": "取得叢集狀態失敗",
@@ -904,5 +904,17 @@
   "cluster.server.action.confirm": "確認對 {0} 執行「{1}」？",
   "cluster.server.detail.error": "取得子服詳情失敗",
   "cluster.server.no-node": "該子服未接入節點，僅顯示代理層資訊。",
-  "cluster.server.unknown": "未知"
+  "cluster.server.unknown": "未知",
+
+  "cluster.node.title": "叢集節點",
+  "cluster.node.description": "將本服作為節點接入 OPanel 叢集：透過 Redis 向 Hub 上報狀態並接收指令。",
+  "cluster.node.enabled": "啟用叢集節點",
+  "cluster.node.name": "節點名稱",
+  "cluster.node.name-hint": "需與 Hub 端 velocity.toml 中該子服的名稱一致",
+  "cluster.node.interval": "上報間隔（秒）",
+  "cluster.node.connected": "節點已連線 Redis",
+  "cluster.node.disconnected": "節點未連線 Redis",
+  "cluster.node.disabled": "節點未啟用",
+  "cluster.node.error": "錯誤: {0}",
+  "cluster.node.name-invalid": "節點名稱只能包含字母、數字、底線、點和連字號（1~64 位）"
 }
