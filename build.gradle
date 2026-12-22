@@ -56,6 +56,11 @@ subprojects {
 
     pluginManager.withPlugin('com.gradleup.shadow') {
         tasks.named('shadowJar') {
+            // Javalin's weak ETag for static files is derived from lastModified + length only.
+            // Gradle 9 defaults to reproducible archives (all entries stamped 1980), so equal-sized
+            // page HTML across different builds got the same ETag and browsers kept serving stale
+            // HTML via 304, which then requested chunk files that no longer exist.
+            preserveFileTimestamps = true
             relocate 'org.h2', 'net.opanel.deps.h2'
             relocate 'at.favre.lib', 'net.opanel.deps.favre'
             relocate 'redis.clients', 'net.opanel.deps.redis'
