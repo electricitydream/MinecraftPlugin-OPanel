@@ -216,7 +216,9 @@ public final class VelocityServer implements OPanelServer {
 
     @Override
     public void sendServerChat(String text) {
-        final Component message = Component.translatable("chat.type.announcement", Component.text("Server"), Component.text(text));
+        // Render the announcement locally: Velocity's console logs translatable
+        // components as a raw translation key ("chat.type.announcement").
+        final Component message = Component.text("<Server> " + text);
         server.getConsoleCommandSource().sendMessage(message);
         for(Player player : server.getAllPlayers()) {
             player.sendMessage(message);
@@ -275,6 +277,7 @@ public final class VelocityServer implements OPanelServer {
 
         for(PluginContainer container : server.getPluginManager().getPlugins()) {
             final PluginDescription desc = container.getDescription();
+            if("velocity".equals(desc.getId())) continue; // the proxy itself is not a plugin
             final Optional<Path> source = desc.getSource();
             final String fileName = source.map(path -> path.getFileName().toString()).orElse(desc.getId() +".jar");
             long fileSize = 0;

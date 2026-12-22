@@ -10,31 +10,37 @@ import net.opanel.OPanel;
 import net.opanel.velocity_4.command.OPanelCommand;
 import net.opanel.velocity_4.config.ConfigManagerImpl;
 import net.opanel.velocity_4.terminal.LogListenerManagerImpl;
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 
 public class Main {
+    private static final Logger LOGGER = LoggerFactory.getLogger("OPanel");
+
     private final ProxyServer server;
-    private final Logger logger;
     private final Path dataDirectory;
 
     private OPanel instance;
     private LogListenerManagerImpl logListenerAppender;
 
     @Inject
-    public Main(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
+    public Main(ProxyServer server, @DataDirectory Path dataDirectory) {
         this.server = server;
-        this.logger = logger;
         this.dataDirectory = dataDirectory;
     }
 
     @Subscribe
     public void onProxyInitialize(ProxyInitializeEvent event) {
-        instance = new OPanel(new ConfigManagerImpl(dataDirectory.resolve("config.json")), new LoggerImpl(logger));
+        instance = new OPanel(new ConfigManagerImpl(dataDirectory.resolve("config.json")), new LoggerImpl());
 
         initLogListenerAppender();
+
+        // The embedded Jetty server is an implementation detail; keep its startup chatter out of the console
+        Configurator.setLevel("org.eclipse.jetty", Level.WARN);
 
         final VelocityServer velocityServer = new VelocityServer(server);
         try {
@@ -42,7 +48,7 @@ public class Main {
             instance.getWebServer().start(); // default port 3000
             instance.getMapRenderManager().init();
         } catch(Exception e) {
-            logger.error("Failed to start OPanel web server: " + e.getMessage());
+            LOGGER.error("Failed to start OPanel web server: " + e.getMessage());
             return;
         }
 
@@ -58,13 +64,13 @@ public class Main {
         try {
             if(logListenerAppender != null) disposeLogListenerAppender();
         } catch(Exception e) {
-            logger.error("Failed to dispose log listener appender: " + e.getMessage());
+            LOGGER.error("Failed to dispose log listener appender: " + e.getMessage());
         }
 
         try {
             if(instance != null) instance.stop();
         } catch(Exception e) {
-            logger.error("Failed to stop OPanel instance: " + e.getMessage());
+            LOGGER.error("Failed to stop OPanel instance: " + e.getMessage());
         }
     }
 

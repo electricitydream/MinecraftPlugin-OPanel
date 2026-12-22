@@ -2,26 +2,23 @@ package net.opanel.velocity_4;
 
 import net.opanel.logger.Loggable;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LoggerImpl extends Loggable {
-    private final Logger logger;
-
-    public LoggerImpl(Logger logger) {
-        this.logger = logger;
-    }
+    private static final Logger LOGGER = LoggerFactory.getLogger("OPanel");
 
     @Override
     public void info(String msg) {
-        logger.info(msg);
+        LOGGER.info(msg);
     }
 
     @Override
     public void warn(String msg) {
-        logger.warn(msg);
+        LOGGER.warn(msg);
     }
 
     @Override
     public void error(String msg) {
-        logger.error(msg);
+        LOGGER.error(msg);
     }
 }
