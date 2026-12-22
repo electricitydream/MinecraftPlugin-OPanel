@@ -228,6 +228,14 @@ jobs:
         path: build/libs/${{ matrix.artifact }}.jar
         if-no-files-found: error
 
+    - name: Upload velocity bootstrap jar
+      if: matrix.target == 'velocity-4'
+      uses: actions/upload-artifact@v7
+      with:
+        name: opanel-velocity-bootstrap
+        path: build/libs/opanel-velocity-bootstrap-build-*.jar
+        if-no-files-found: error
+
   pumpkin-check:
 
     needs: [changes, prepare, frontend-check]
@@ -343,6 +351,66 @@ jobs:
         path: target/${{ matrix.target }}/debug/${{ matrix.library }}
         if-no-files-found: error
 
+  publish-release:
+
+    name: Publish pre-release
+    needs: [changes, prepare, frontend-check, jar]
+    if: >-
+      ${{ !cancelled()
+          && github.event_name == 'push'
+          && github.ref == 'refs/heads/main'
+          && needs.jar.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Read release version
+      id: version
+      run: |
+        VERSION="$(sed -n 's/^version=//p' gradle.properties)"
+        if [[ -z "$VERSION" ]]; then
+          echo "Missing project version in gradle.properties"
+          exit 1
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "Release version: $VERSION"
+
+    - name: Download built jars
+      uses: actions/download-artifact@v8
+      with:
+        pattern: opanel-*
+        merge-multiple: true
+        path: release-assets
+
+    - name: Check release files
+      run: |
+        shopt -s nullglob
+        files=(release-assets/*.jar)
+        if (( ${#files[@]} == 0 )); then
+          echo "No jar files were produced; refusing to publish a release."
+          exit 1
+        fi
+        printf 'Publishing %d files:\n' "${#files[@]}"
+        printf '  %s\n' "${files[@]#release-assets/}"
+
+    - name: Create or update pre-release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        set -euo pipefail
+        TAG="$VERSION"
+        if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --title "OPanel $TAG"
+        else
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --title "OPanel $TAG" \
+            --target "$GITHUB_SHA" --notes "Automated pre-release for ${GITHUB_SHA}."
+        fi
+        gh release upload "$TAG" release-assets/*.jar --repo "$GITHUB_REPOSITORY" --clobber
+
   ci:
 
     name: CI
@@ -353,7 +421,8 @@ jobs:
       frontend-check,
       jar,
       pumpkin-check,
-      pumpkin
+      pumpkin,
+      publish-release
     ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
