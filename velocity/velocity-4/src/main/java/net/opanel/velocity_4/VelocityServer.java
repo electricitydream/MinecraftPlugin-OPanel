@@ -4,6 +4,9 @@ import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.plugin.PluginDescription;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
+import com.velocitypowered.api.proxy.server.ServerInfo;
+import com.velocitypowered.api.proxy.server.ServerPing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -14,9 +17,11 @@ import net.opanel.common.OPanelPlugin;
 import net.opanel.common.OPanelSave;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.ServerType;
+import net.opanel.common.features.ProxyClusterFeature;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -29,12 +34,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-public final class VelocityServer implements OPanelServer {
+public final class VelocityServer implements OPanelServer, ProxyClusterFeature {
     private final ProxyServer server;
     private final VelocityWhitelist whitelist;
     private final VelocityBannedPlayers bannedPlayers;
@@ -382,5 +388,47 @@ public final class VelocityServer implements OPanelServer {
     @Override
     public OPanelChunkAccessor getChunkAccessor() {
         return null;
+    }
+
+    @Override
+    public List<BackendServer> getBackendServers() {
+        final List<BackendServer> backends = new ArrayList<>();
+        for(RegisteredServer registered : server.getAllServers()) {
+            final ServerInfo info = registered.getServerInfo();
+            final InetSocketAddress address = info.getAddress();
+            backends.add(new BackendServer(
+                    info.getName(),
+                    address.getHostString(),
+                    address.getPort(),
+                    registered.getPlayersConnected().size()
+            ));
+        }
+        return backends;
+    }
+
+    @Override
+    public CompletableFuture<BackendPing> ping(String name) {
+        final Optional<RegisteredServer> registered = server.getServer(name);
+        if(registered.isEmpty()) return CompletableFuture.completedFuture(null);
+
+        return registered.get().ping()
+                .orTimeout(3, TimeUnit.SECONDS)
+                .thenApply(ping -> {
+                    final ServerPing.Players players = ping.getPlayers().orElse(null);
+                    final int online = players != null ? players.getOnline() : 0;
+                    final int max = players != null ? players.getMax() : 0;
+                    final List<String> sample = new ArrayList<>();
+                    if(players != null) {
+                        for(ServerPing.SamplePlayer player : players.getSample()) {
+                            if(player.getName() != null) sample.add(player.getName());
+                        }
+                    }
+                    final Component description = ping.getDescriptionComponent();
+                    final String motd = description != null
+                            ? LegacyComponentSerializer.legacySection().serialize(description)
+                            : null;
+                    final String version = ping.getVersion() != null ? ping.getVersion().getName() : null;
+                    return new BackendPing(version, online, max, motd, sample);
+                });
     }
 }

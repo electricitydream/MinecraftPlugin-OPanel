@@ -4,6 +4,7 @@ import io.javalin.http.Handler;
 import net.opanel.OPanel;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.features.CodeOfConductFeature;
+import net.opanel.common.features.ProxyClusterFeature;
 import net.opanel.config.MapConfiguration;
 import net.opanel.controller.BaseController;
 import net.opanel.storage.Storage;
@@ -28,6 +29,7 @@ public class VersionController extends BaseController {
         obj.put("version", server.getVersion());
         obj.put("map", mapConfig.enabled);
         obj.put("mcdr", OPanel.isMCDRBridgeActive());
+        obj.put("cluster", server instanceof ProxyClusterFeature);
         obj.put("monitorHistoryEnabled", plugin.getMonitorManager().isHistoryAvailable());
         if(server instanceof CodeOfConductFeature) {
             Properties properties = new Properties();

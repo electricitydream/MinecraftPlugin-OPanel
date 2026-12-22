@@ -1,6 +1,7 @@
 package net.opanel;
 
 import net.opanel.common.Constants;
+import net.opanel.cluster.ClusterManager;
 import net.opanel.config.ConfigManager;
 import net.opanel.config.OPanelConfiguration;
 import net.opanel.extension.ExtensionManager;
@@ -49,6 +50,7 @@ public class OPanel {
     private final ActivityManager activityManager;
     private final ExtensionManager extensionManager;
     private final OidcManager oidcManager;
+    private final ClusterManager clusterManager;
     private final WebServer webServer;
     private OPanelServer server;
     private LogListenerManager logListenerManager;
@@ -86,6 +88,9 @@ public class OPanel {
 
         // Initialize oidc
         oidcManager = new OidcManager();
+
+        // Initialize cluster (centralized management)
+        clusterManager = new ClusterManager(this);
 
         // Setup web server
         webServer = new WebServer(this);
@@ -193,6 +198,10 @@ public class OPanel {
         return oidcManager;
     }
 
+    public ClusterManager getClusterManager() {
+        return clusterManager;
+    }
+
     public WebServer getWebServer() {
         return webServer;
     }
@@ -201,6 +210,7 @@ public class OPanel {
         this.server = server;
         scheduledTaskManager.start();
         extensionManager.loadExtensions();
+        clusterManager.start();
     }
 
     public OPanelServer getServer() {
@@ -246,6 +256,10 @@ public class OPanel {
 
         if(oidcManager != null) {
             oidcManager.shutdown();
+        }
+
+        if(clusterManager != null) {
+            clusterManager.shutdown();
         }
 
         OPanelPlayerInventoryChangeEvent.shutdown();

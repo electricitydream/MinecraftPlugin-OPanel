@@ -8,7 +8,9 @@ public enum StorageKey {
     MAP_CONFIG("map-config"),
     OIDC_CONFIG("oidc-config"),
     ACTIVITY("activity"),
-    TERMINAL_SHORTCUTS("terminal-shortcuts");
+    TERMINAL_SHORTCUTS("terminal-shortcuts"),
+    CLUSTER_CONFIG("cluster-config"),
+    CLUSTER_NODE_CONFIG("cluster-node");
 
     private final String id;
 

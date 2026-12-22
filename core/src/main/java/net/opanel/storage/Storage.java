@@ -1,6 +1,8 @@
 package net.opanel.storage;
 
 import com.google.gson.reflect.TypeToken;
+import net.opanel.cluster.ClusterConfig;
+import net.opanel.cluster.ClusterNodeConfig;
 import net.opanel.config.MapConfiguration;
 import net.opanel.config.McpConfiguration;
 import net.opanel.config.OidcConfiguration;
@@ -69,6 +71,16 @@ public class Storage {
             new TypeToken<Map<String, String>>() {}.getType(),
             defaultShortcuts,
             false
+        ));
+        registeredStorageFiles.put(StorageKey.CLUSTER_CONFIG, new StorageFile<>(
+            "cluster-config.json",
+            ClusterConfig.class,
+            new ClusterConfig()
+        ));
+        registeredStorageFiles.put(StorageKey.CLUSTER_NODE_CONFIG, new StorageFile<>(
+            "cluster-node.json",
+            ClusterNodeConfig.class,
+            new ClusterNodeConfig()
         ));
     }
 

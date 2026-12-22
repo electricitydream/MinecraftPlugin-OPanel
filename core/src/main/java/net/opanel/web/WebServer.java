@@ -91,6 +91,7 @@ public class WebServer {
         WhitelistController whitelistController = new WhitelistController(plugin);
         TasksController tasksController = new TasksController(plugin);
         McpController mcpController = new McpController(plugin);
+        ClusterController clusterController = new ClusterController(plugin);
         OpenAPIController openAPIController = new OpenAPIController(plugin);
         ExtensionsController extensionsController = new ExtensionsController(plugin);
         ExtensionPageController extensionPageController = new ExtensionPageController(plugin);
@@ -238,6 +239,15 @@ public class WebServer {
                 post("/", mcpController.toggleMcp, PANEL_OR_MCP);
                 get("/token", mcpController.getMaskedAccessToken, PANEL_SESSION);
                 post("/token", mcpController.generateAccessToken, PANEL_SESSION);
+            });
+            path("cluster", () -> {
+                get("/", clusterController.getCluster, PANEL_OR_MCP);
+                get("/config", clusterController.getClusterConfig, PANEL_SESSION);
+                post("/config", clusterController.updateClusterConfig, PANEL_SESSION);
+                get("/servers/{name}", clusterController.getClusterServer, PANEL_OR_MCP);
+                post("/servers/{name}/command", clusterController.sendClusterCommand, PANEL_OR_MCP);
+                post("/servers/{name}/action", clusterController.sendClusterAction, PANEL_OR_MCP);
+                post("/servers/{name}/refresh", clusterController.refreshClusterServer, PANEL_OR_MCP);
             });
             path("open-api", Set.of(PANEL_OR_MCP), () -> {
                 get("/", openAPIController.getOpenAPIEnabled);

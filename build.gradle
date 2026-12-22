@@ -58,6 +58,9 @@ subprojects {
         tasks.named('shadowJar') {
             relocate 'org.h2', 'net.opanel.deps.h2'
             relocate 'at.favre.lib', 'net.opanel.deps.favre'
+            relocate 'redis.clients', 'net.opanel.deps.redis'
+            relocate 'org.apache.commons.pool2', 'net.opanel.deps.pool2'
+            relocate 'org.json', 'net.opanel.deps.json'
             // The private H2 driver must not be discovered by other mods through JDBC's ServiceLoader.
             exclude 'META-INF/services/java.sql.Driver'
         }

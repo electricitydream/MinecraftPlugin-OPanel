@@ -21,6 +21,7 @@ dependencies {
     implementation 'com.cronutils:cron-utils:9.2.1'
     implementation 'com.nimbusds:oauth2-oidc-sdk:11.21'
     implementation 'at.favre.lib:bcrypt:0.10.2'
+    implementation 'redis.clients:jedis:8.1.0'
     implementation(project(":api"))
 }
 
