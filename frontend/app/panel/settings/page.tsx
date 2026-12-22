@@ -414,16 +414,18 @@ export default function Settings() {
                   <Button className="cursor-pointer" size="sm">{$("settings.server.launch-command.modify")}</Button>
                 </LaunchCommandDialog>
               }/>
-            <SettingsItem
-              id="server.map-feature"
-              name={$("settings.server.map-feature")}
-              description={$("settings.server.map-feature.description")}
-              control={
-                <Switch
-                  checked={mapFeatureEnabled}
-                  disabled={isPumpkin(serverType) || isVelocity(serverType)}
-                  onCheckedChange={handleToggleMap}/>
-              }/>
+            {!isVelocity(serverType) && (
+              <SettingsItem
+                id="server.map-feature"
+                name={$("settings.server.map-feature")}
+                description={$("settings.server.map-feature.description")}
+                control={
+                  <Switch
+                    checked={mapFeatureEnabled}
+                    disabled={isPumpkin(serverType)}
+                    onCheckedChange={handleToggleMap}/>
+                }/>
+            )}
           </Section>
         </TabsContent>
         <TabsContent value="terminal">

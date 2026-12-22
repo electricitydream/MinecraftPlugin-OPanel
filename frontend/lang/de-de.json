@@ -937,5 +937,10 @@
   "cluster.settings.write-failed": "Schreiben in Redis fehlgeschlagen",
   "chat.cluster.target-placeholder": "Server auswählen",
   "chat.cluster.no-node": "Keine verbundenen Backend-Knoten",
-  "chat.cluster.send.error": "Senden an {0} fehlgeschlagen"
+  "chat.cluster.send.error": "Senden an {0} fehlgeschlagen",
+
+  "cluster.settings.mcp.apply-hub": "Auch auf den Hub selbst anwenden",
+  "cluster.settings.mcp.apply-hub-hint": "Wenn aktiviert, folgen MCP-Schalter und Token des Hubs den Cluster-Einstellungen; MCP-Clients können sich mit /mcp auf der Hub-Adresse verbinden und die Tools aller Backend-Knoten nutzen.",
+  "mcp.managed.hint.hub": "MCP wird von den Cluster-Einstellungen verwaltet: Schalter und Token folgen „Cluster-Einstellungen → MCP aktivieren“",
+  "mcp.managed.hint.node": "MCP wird von den Cluster-Einstellungen verwaltet; nutze die MCP-Konfiguration im Hub-Panel (/mcp-Endpunkt der Hub-Adresse mit demselben Zugriffstoken)"
 }

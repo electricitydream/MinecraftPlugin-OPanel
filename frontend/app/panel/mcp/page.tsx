@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { SiModelcontextprotocol } from "@icons-pack/react-simple-icons";
 import { Copy } from "lucide-react";
@@ -15,6 +15,7 @@ import { monacoSettingsOptions } from "@/lib/settings";
 import { sendGetRequest, sendPostRequest, toastError } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { emitter } from "@/lib/emitter";
+import { VersionContext } from "@/contexts/api-context";
 import { GenerateTokenDialog } from "./generate-token-dialog";
 import { ConfigItem, ConfigSection } from "@/components/config-item";
 import { useLoadingDone } from "@/hooks/use-loading-done";
@@ -22,14 +23,13 @@ import { useLoadingDone } from "@/hooks/use-loading-done";
 const MonacoEditor = dynamic(() => import("@/components/monaco-editor"), { ssr: false });
 
 const mcpConfigJsonTemplate = `{
-  "mcpServer": {
+  "mcpServers": {
     "opanel": {
-      "command": "npx",
-      "args": [
-        "opanel-mcp@latest",
-        "--server", "{0}",
-        "--token", "{1}"
-      ]
+      "type": "http",
+      "url": "{0}/mcp",
+      "headers": {
+        "Authorization": "Bearer {1}"
+      }
     }
   }
 }
@@ -37,7 +37,10 @@ const mcpConfigJsonTemplate = `{
 
 export default function MCPConfiguration() {
   const { theme } = useTheme();
+  const versionCtx = useContext(VersionContext);
+  const isHub = Boolean(versionCtx?.cluster);
   const [enabled, setEnabled] = useState(false);
+  const [managed, setManaged] = useState(false);
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const mcpConfigJson = mcpConfigJsonTemplate
@@ -46,8 +49,12 @@ export default function MCPConfiguration() {
 
   const fetchMcpEnabled = async () => {
     try {
-      const { enabled: mcpEnabled } = await sendGetRequest<{ enabled: boolean }>("/api/mcp");
+      const { enabled: mcpEnabled, managed: isManaged } = await sendGetRequest<{
+        enabled: boolean
+        managed?: boolean
+      }>("/api/mcp");
       setEnabled(mcpEnabled);
+      setManaged(Boolean(isManaged));
     } catch (e: any) {
       toastError(e, $("mcp.fetch-enabled.error"), [
         [401, $("common.error.401")],
@@ -100,16 +107,24 @@ export default function MCPConfiguration() {
       category={$("sidebar.config")}
       icon={<SiModelcontextprotocol />}
       pageClassName="min-xl:px-64!">
+      {managed && (
+        <div className="px-1 text-sm text-muted-foreground">
+          {isHub ? $("mcp.managed.hint.hub") : $("mcp.managed.hint.node")}
+        </div>
+      )}
       <ConfigSection>
         <ConfigItem
           name={$("mcp.item.enabled")}
           description={$("mcp.item.enabled.description")}>
           <Switch
             disabled={
-              process.env.NODE_ENV !== "development"
-              && window.location.protocol !== "https:"
-              && window.location.hostname !== "localhost"
-              && !window.location.hostname.startsWith("192.168.")
+              managed
+              || (
+                process.env.NODE_ENV !== "development"
+                && window.location.protocol !== "https:"
+                && window.location.hostname !== "localhost"
+                && !window.location.hostname.startsWith("192.168.")
+              )
             }
             checked={enabled}
             onCheckedChange={(enabled) => handleToggleMcp(enabled)}/>
@@ -122,14 +137,16 @@ export default function MCPConfiguration() {
               className={cn("flex-1 disabled:opacity-100", googleSansCode.className)}
               value={accessToken ?? $("mcp.token.not-generated")}
               disabled/>
-            <GenerateTokenDialog asChild>
-              <Button className="cursor-pointer">
-                {$("mcp.token.generate")}
-              </Button>
-            </GenerateTokenDialog>
+            {!managed && (
+              <GenerateTokenDialog asChild>
+                <Button className="cursor-pointer">
+                  {$("mcp.token.generate")}
+                </Button>
+              </GenerateTokenDialog>
+            )}
           </div>
         </ConfigItem>
-        {enabled && (
+        {enabled && (!managed || isHub) && (
           <ConfigItem name={$("mcp.item.config")}>
             <div className="relative w-full h-72">
               <Button

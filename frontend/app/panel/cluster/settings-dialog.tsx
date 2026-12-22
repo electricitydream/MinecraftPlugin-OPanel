@@ -30,6 +30,7 @@ export function ClusterSettingsDialog({
   const [connected, setConnected] = useState(false);
   const [configured, setConfigured] = useState(false);
   const [mcpEnabled, setMcpEnabled] = useState(false);
+  const [applyToHub, setApplyToHub] = useState(true);
   const [maskedToken, setMaskedToken] = useState<string | null>(null);
   const [generatedToken, setGeneratedToken] = useState<string | null>(null);
   const [mapEnabled, setMapEnabled] = useState(false);
@@ -41,6 +42,7 @@ export function ClusterSettingsDialog({
       setConnected(Boolean(res.connected));
       setConfigured(Boolean(res.configured));
       setMcpEnabled(Boolean(res.defaults?.mcp?.enabled));
+      setApplyToHub(res.defaults?.mcp?.applyToHub !== false);
       setMaskedToken(res.defaults?.mcp?.maskedToken ?? null);
       setMapEnabled(Boolean(res.defaults?.map?.enabled));
     } catch (e: any) {
@@ -62,7 +64,7 @@ export function ClusterSettingsDialog({
     setSaving(true);
     try {
       const res = await sendPostRequest<{ accessToken?: string }>("/api/cluster/settings", {
-        mcp: { enabled: mcpEnabled, generateToken },
+        mcp: { enabled: mcpEnabled, generateToken, applyToHub },
         map: { enabled: mapEnabled }
       });
       if(generateToken && res?.accessToken) {
@@ -107,6 +109,11 @@ export function ClusterSettingsDialog({
               <Label>{$("cluster.settings.mcp.enabled")}</Label>
               <Switch checked={mcpEnabled} onCheckedChange={setMcpEnabled}/>
             </div>
+            <div className="flex justify-between items-center gap-2">
+              <Label htmlFor="cluster-settings-apply-hub">{$("cluster.settings.mcp.apply-hub")}</Label>
+              <Switch id="cluster-settings-apply-hub" checked={applyToHub} onCheckedChange={setApplyToHub}/>
+            </div>
+            <span className="text-xs text-muted-foreground">{$("cluster.settings.mcp.apply-hub-hint")}</span>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="cluster-settings-token">{$("cluster.settings.mcp.token")}</Label>
               <div className="flex gap-2">

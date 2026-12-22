@@ -455,6 +455,7 @@ export interface ClusterSettingsResponse {
       enabled: boolean
       tokenSet: boolean
       maskedToken: string | null
+      applyToHub: boolean
     }
     map: {
       enabled: boolean

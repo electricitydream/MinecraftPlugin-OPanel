@@ -937,5 +937,10 @@
   "cluster.settings.write-failed": "寫入 Redis 失敗",
   "chat.cluster.target-placeholder": "選擇子服",
   "chat.cluster.no-node": "沒有已接入的子服節點",
-  "chat.cluster.send.error": "傳送到子服失敗: {0}"
+  "chat.cluster.send.error": "傳送到子服失敗: {0}",
+
+  "cluster.settings.mcp.apply-hub": "同時套用到 Hub 自身",
+  "cluster.settings.mcp.apply-hub-hint": "開啟後 Hub 的 MCP 開關與令牌也跟隨叢集設定，MCP 用戶端連線 Hub 位址的 /mcp 即可使用全部子服工具",
+  "mcp.managed.hint.hub": "MCP 已由叢集設定接管：開關與令牌跟隨「叢集設定 → 啟用 MCP」",
+  "mcp.managed.hint.node": "MCP 已由叢集設定接管，請使用 Hub 面板的 MCP 設定（Hub 位址的 /mcp 端點與同一存取令牌）"
 }

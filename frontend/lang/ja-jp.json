@@ -937,5 +937,10 @@
   "cluster.settings.write-failed": "Redis への書き込みに失敗しました",
   "chat.cluster.target-placeholder": "サーバーを選択",
   "chat.cluster.no-node": "接続されたバックエンドノードがありません",
-  "chat.cluster.send.error": "{0} への送信に失敗しました"
+  "chat.cluster.send.error": "{0} への送信に失敗しました",
+
+  "cluster.settings.mcp.apply-hub": "ハブ自身にも適用する",
+  "cluster.settings.mcp.apply-hub-hint": "有効にすると、ハブの MCP スイッチとトークンもクラスター設定に従います。MCP クライアントはハブの /mcp に接続するだけで全バックエンドノードのツールを利用できます。",
+  "mcp.managed.hint.hub": "MCP はクラスター設定で管理されています：スイッチとトークンは「クラスター設定 → MCP を有効にする」に従います",
+  "mcp.managed.hint.node": "MCP はクラスター設定で管理されています。ハブパネルの MCP 設定（ハブの /mcp エンドポイントと同じアクセストークン）を使用してください"
 }

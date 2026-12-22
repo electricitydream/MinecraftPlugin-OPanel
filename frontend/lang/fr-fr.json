@@ -937,5 +937,10 @@
   "cluster.settings.write-failed": "Échec de l'écriture dans Redis",
   "chat.cluster.target-placeholder": "Choisir un serveur",
   "chat.cluster.no-node": "Aucun nœud backend connecté",
-  "chat.cluster.send.error": "Échec de l'envoi vers {0}"
+  "chat.cluster.send.error": "Échec de l'envoi vers {0}",
+
+  "cluster.settings.mcp.apply-hub": "Appliquer aussi au hub lui-même",
+  "cluster.settings.mcp.apply-hub-hint": "Lorsque cette option est activée, l'interrupteur et le jeton MCP du hub suivent les paramètres du cluster ; les clients MCP peuvent se connecter à /mcp sur l'adresse du hub pour utiliser les outils de tous les nœuds backend.",
+  "mcp.managed.hint.hub": "MCP est géré par les paramètres du cluster : l'interrupteur et le jeton suivent « Paramètres du cluster → Activer MCP »",
+  "mcp.managed.hint.node": "MCP est géré par les paramètres du cluster ; utilisez la configuration MCP du panneau du hub (point de terminaison /mcp sur l'adresse du hub avec le même jeton d'accès)"
 }

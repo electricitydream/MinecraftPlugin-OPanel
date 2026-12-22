@@ -937,5 +937,10 @@
   "cluster.settings.write-failed": "Failed to write to Redis",
   "chat.cluster.target-placeholder": "Select a server",
   "chat.cluster.no-node": "No connected backend nodes",
-  "chat.cluster.send.error": "Failed to send to {0}"
+  "chat.cluster.send.error": "Failed to send to {0}",
+
+  "cluster.settings.mcp.apply-hub": "Also apply to the hub itself",
+  "cluster.settings.mcp.apply-hub-hint": "When enabled, the hub's MCP switch and token follow the cluster settings; MCP clients can connect to /mcp on the hub address to use every backend node's tools.",
+  "mcp.managed.hint.hub": "MCP is managed by the cluster settings: the switch and token follow \"Cluster settings -> Enable MCP\"",
+  "mcp.managed.hint.node": "MCP is managed by the cluster settings; use the MCP config from the hub panel (/mcp endpoint on the hub address with the same access token)"
 }
