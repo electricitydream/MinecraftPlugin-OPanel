@@ -1,6 +1,6 @@
 {
   "id": "aaa-opanel-bootstrap",
-  "name": "OPanel Bootstrap",
+  "name": "opanel-bootstrap",
   "version": "${version}",
   "description": "Forces OPanel to load before other Velocity plugins",
   "url": "https://opanel.cn",
