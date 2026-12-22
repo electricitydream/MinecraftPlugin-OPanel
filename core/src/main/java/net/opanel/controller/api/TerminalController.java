@@ -4,6 +4,7 @@ import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 import io.javalin.validation.ValidationException;
 import net.opanel.OPanel;
+import net.opanel.common.ServerType;
 import net.opanel.controller.BaseController;
 import net.opanel.exception.StorageWriteException;
 import net.opanel.storage.Storage;
@@ -20,6 +21,26 @@ public class TerminalController extends BaseController {
 
     public TerminalController(OPanel plugin) {
         super(plugin);
+    }
+
+    private static Map<String, String> bukkitDefaultShortcuts() {
+        Map<String, String> shortcuts = new LinkedHashMap<>();
+        shortcuts.put("设为白天", "time set day");
+        shortcuts.put("设为正午", "time set noon");
+        shortcuts.put("设为晚上", "time set night");
+        shortcuts.put("和平模式", "difficulty peaceful");
+        shortcuts.put("简单模式", "difficulty easy");
+        shortcuts.put("困难模式", "difficulty hard");
+        return shortcuts;
+    }
+
+    private static Map<String, String> velocityDefaultShortcuts() {
+        Map<String, String> shortcuts = new LinkedHashMap<>();
+        shortcuts.put("重载配置", "velocity reload");
+        shortcuts.put("插件列表", "velocity plugins");
+        shortcuts.put("代理信息", "velocity info");
+        shortcuts.put("在线玩家", "glist");
+        return shortcuts;
     }
 
     public Handler getCommands = ctx -> { // for mcp
@@ -45,7 +66,20 @@ public class TerminalController extends BaseController {
     public Handler getShortcuts = ctx -> {
         HashMap<String, Object> obj = new HashMap<>();
         synchronized(shortcutsLock) {
-            obj.put("shortcuts", Storage.get().getStoredData(StorageKey.TERMINAL_SHORTCUTS));
+            Map<String, String> stored = Storage.get().getStoredData(StorageKey.TERMINAL_SHORTCUTS);
+            if(plugin.getServer().getServerType() == ServerType.VELOCITY
+                    && stored != null
+                    && stored.equals(bukkitDefaultShortcuts())) {
+                // The stock shortcuts are bukkit-style commands that do not exist on a proxy.
+                // Migrate the untouched defaults only; user-customized shortcuts stay as-is.
+                stored = velocityDefaultShortcuts();
+                try {
+                    Storage.get().setStoredData(StorageKey.TERMINAL_SHORTCUTS, stored);
+                } catch (StorageWriteException e) {
+                    // still serve the proxy defaults even if writing the file fails
+                }
+            }
+            obj.put("shortcuts", stored);
         }
         sendResponse(ctx, obj);
     };
