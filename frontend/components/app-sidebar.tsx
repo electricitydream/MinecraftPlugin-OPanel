@@ -1,11 +1,11 @@
 "use client";
 
-import type { APIResponse, ServerType, VersionResponse } from "@/lib/types";
+import type { APIResponse, IntegrationInfo, IntegrationsResponse, ServerType, VersionResponse } from "@/lib/types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { compare } from "semver";
-import { type LucideIcon, Activity, Blocks, Box, ClockFading, Earth, Gauge, HeartHandshake, MapIcon, MessagesSquare, Network, PaintBucket, PencilRuler, ScrollText, Settings, SquareTerminal, Unplug, Users } from "lucide-react";
+import { type LucideIcon, Activity, Blocks, Box, ClockFading, Earth, Gauge, HeartHandshake, MapIcon, MessagesSquare, Network, PaintBucket, PencilRuler, Plug, ScrollText, Settings, SquareTerminal, Unplug, Users } from "lucide-react";
 import { SiModelcontextprotocol } from "@icons-pack/react-simple-icons";
 import {
   Sidebar,
@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { minecraftAE } from "@/lib/fonts";
 import { Logo } from "./logo";
 import { ExtensionsContext, VersionContext } from "@/contexts/api-context";
+import { sendGetRequest } from "@/lib/api";
 import { $ } from "@/lib/i18n";
 import { serverType } from "@/lib/global";
 
@@ -170,6 +171,21 @@ function ItemRenderer({
 
 export function AppSidebar() {
   const extensionPages = useContext(ExtensionsContext);
+  const [installedIntegrations, setInstalledIntegrations] = useState<IntegrationInfo[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    sendGetRequest<IntegrationsResponse>("/api/integrations")
+      .then((res) => {
+        if(active) {
+          setInstalledIntegrations((res.integrations ?? []).filter((item) => item.installed));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <Sidebar collapsible="icon">
@@ -208,6 +224,22 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {installedIntegrations.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{$("sidebar.integrations")}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {installedIntegrations.map((item) => (
+                  <ItemRenderer
+                    key={item.id}
+                    name={item.name}
+                    url={`/panel/integrations/${item.id}`}
+                    icon={Plug}/>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         {extensionPages.length > 0 && (
           <SidebarGroup>
             <SidebarGroupLabel>{$("sidebar.extensions")}</SidebarGroupLabel>

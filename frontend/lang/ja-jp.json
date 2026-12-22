@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "ハブ自身にも適用する",
   "cluster.settings.mcp.apply-hub-hint": "有効にすると、ハブの MCP スイッチとトークンもクラスター設定に従います。MCP クライアントはハブの /mcp に接続するだけで全バックエンドノードのツールを利用できます。",
   "mcp.managed.hint.hub": "MCP はクラスター設定で管理されています：スイッチとトークンは「クラスター設定 → MCP を有効にする」に従います",
-  "mcp.managed.hint.node": "MCP はクラスター設定で管理されています。ハブパネルの MCP 設定（ハブの /mcp エンドポイントと同じアクセストークン）を使用してください"
+  "mcp.managed.hint.node": "MCP はクラスター設定で管理されています。ハブパネルの MCP 設定（ハブの /mcp エンドポイントと同じアクセストークン）を使用してください",
+
+  "sidebar.integrations": "統合",
+  "integrations.fetch.error": "統合情報の取得に失敗しました",
+  "integrations.not-found": "統合が見つかりません",
+  "integrations.not-installed": "{0} プラグインが検出されません",
+  "integrations.not-installed.hint": "プラグインをインストールして有効にすると、ここに統合情報が表示されます",
+  "integrations.enabled": "有効",
+  "integrations.disabled": "無効",
+  "integrations.website": "ウェブサイトを開く",
+  "integrations.coming-soon": "このプラグインの統合データは準備中です",
+  "integrations.description.luckperms": "LuckPerms のグループ・ウェイト・読み込み済みユーザーを表示",
+  "integrations.description.spark": "Spark プロファイラープラグイン",
+  "integrations.description.plan": "Plan プレイヤー分析プラグイン",
+  "integrations.description.litebans": "LiteBans モデレーションプラグイン",
+  "integrations.luckperms.groups": "グループ",
+  "integrations.luckperms.groups.empty": "グループなし",
+  "integrations.luckperms.groups.name": "名前",
+  "integrations.luckperms.groups.weight": "ウェイト",
+  "integrations.luckperms.groups.nodes": "ノード数",
+  "integrations.luckperms.users": "読み込み済みユーザー",
+  "integrations.luckperms.users.empty": "読み込み済みユーザーなし",
+  "integrations.luckperms.api-error": "LuckPerms API の読み込みに失敗しました: {0}"
 }

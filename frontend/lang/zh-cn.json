@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "同时应用到 Hub 自身",
   "cluster.settings.mcp.apply-hub-hint": "开启后 Hub 的 MCP 开关与令牌也跟随集群设置，MCP 客户端连接 Hub 地址的 /mcp 即可使用全部子服工具",
   "mcp.managed.hint.hub": "MCP 已由集群设置接管：开关与令牌跟随「集群设置 → 启用 MCP」",
-  "mcp.managed.hint.node": "MCP 已由集群设置接管，请使用 Hub 面板的 MCP 配置（Hub 地址的 /mcp 端点与同一访问令牌）"
+  "mcp.managed.hint.node": "MCP 已由集群设置接管，请使用 Hub 面板的 MCP 配置（Hub 地址的 /mcp 端点与同一访问令牌）",
+
+  "sidebar.integrations": "集成",
+  "integrations.fetch.error": "获取集成信息失败",
+  "integrations.not-found": "集成不存在",
+  "integrations.not-installed": "未检测到 {0} 插件",
+  "integrations.not-installed.hint": "安装并启用插件后，这里会显示它的集成信息",
+  "integrations.enabled": "已启用",
+  "integrations.disabled": "已禁用",
+  "integrations.website": "打开官网",
+  "integrations.coming-soon": "该插件的集成数据接入中",
+  "integrations.description.luckperms": "查看 LuckPerms 的群组、权重与已加载用户",
+  "integrations.description.spark": "Spark 性能分析插件",
+  "integrations.description.plan": "Plan 玩家数据分析插件",
+  "integrations.description.litebans": "LiteBans 封禁管理插件",
+  "integrations.luckperms.groups": "群组",
+  "integrations.luckperms.groups.empty": "暂无群组",
+  "integrations.luckperms.groups.name": "名称",
+  "integrations.luckperms.groups.weight": "权重",
+  "integrations.luckperms.groups.nodes": "节点数",
+  "integrations.luckperms.users": "已加载用户",
+  "integrations.luckperms.users.empty": "暂无已加载用户",
+  "integrations.luckperms.api-error": "读取 LuckPerms API 失败: {0}"
 }

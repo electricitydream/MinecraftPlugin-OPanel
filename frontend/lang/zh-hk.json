@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "同時套用到 Hub 自身",
   "cluster.settings.mcp.apply-hub-hint": "開啟後 Hub 的 MCP 開關與令牌也跟隨叢集設定，MCP 用戶端連線 Hub 位址的 /mcp 即可使用全部子服工具",
   "mcp.managed.hint.hub": "MCP 已由叢集設定接管：開關與令牌跟隨「叢集設定 → 啟用 MCP」",
-  "mcp.managed.hint.node": "MCP 已由叢集設定接管，請使用 Hub 面板的 MCP 設定（Hub 位址的 /mcp 端點與同一存取令牌）"
+  "mcp.managed.hint.node": "MCP 已由叢集設定接管，請使用 Hub 面板的 MCP 設定（Hub 位址的 /mcp 端點與同一存取令牌）",
+
+  "sidebar.integrations": "整合",
+  "integrations.fetch.error": "取得整合資訊失敗",
+  "integrations.not-found": "整合不存在",
+  "integrations.not-installed": "未偵測到 {0} 外掛",
+  "integrations.not-installed.hint": "安裝並啟用外掛後，這裡會顯示它的整合資訊",
+  "integrations.enabled": "已啟用",
+  "integrations.disabled": "已停用",
+  "integrations.website": "開啟官網",
+  "integrations.coming-soon": "該外掛的整合資料接入中",
+  "integrations.description.luckperms": "檢視 LuckPerms 的群組、權重與已載入使用者",
+  "integrations.description.spark": "Spark 效能分析外掛",
+  "integrations.description.plan": "Plan 玩家資料分析外掛",
+  "integrations.description.litebans": "LiteBans 封禁管理外掛",
+  "integrations.luckperms.groups": "群組",
+  "integrations.luckperms.groups.empty": "暫無群組",
+  "integrations.luckperms.groups.name": "名稱",
+  "integrations.luckperms.groups.weight": "權重",
+  "integrations.luckperms.groups.nodes": "節點數",
+  "integrations.luckperms.users": "已載入使用者",
+  "integrations.luckperms.users.empty": "暫無已載入使用者",
+  "integrations.luckperms.api-error": "讀取 LuckPerms API 失敗: {0}"
 }

@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "Appliquer aussi au hub lui-même",
   "cluster.settings.mcp.apply-hub-hint": "Lorsque cette option est activée, l'interrupteur et le jeton MCP du hub suivent les paramètres du cluster ; les clients MCP peuvent se connecter à /mcp sur l'adresse du hub pour utiliser les outils de tous les nœuds backend.",
   "mcp.managed.hint.hub": "MCP est géré par les paramètres du cluster : l'interrupteur et le jeton suivent « Paramètres du cluster → Activer MCP »",
-  "mcp.managed.hint.node": "MCP est géré par les paramètres du cluster ; utilisez la configuration MCP du panneau du hub (point de terminaison /mcp sur l'adresse du hub avec le même jeton d'accès)"
+  "mcp.managed.hint.node": "MCP est géré par les paramètres du cluster ; utilisez la configuration MCP du panneau du hub (point de terminaison /mcp sur l'adresse du hub avec le même jeton d'accès)",
+
+  "sidebar.integrations": "Intégrations",
+  "integrations.fetch.error": "Impossible de récupérer les informations d'intégration",
+  "integrations.not-found": "Intégration introuvable",
+  "integrations.not-installed": "Plugin {0} non détecté",
+  "integrations.not-installed.hint": "Installez et activez le plugin pour voir ses informations d'intégration ici",
+  "integrations.enabled": "Activé",
+  "integrations.disabled": "Désactivé",
+  "integrations.website": "Ouvrir le site",
+  "integrations.coming-soon": "Les données d'intégration de ce plugin arrivent bientôt",
+  "integrations.description.luckperms": "Consulter les groupes, poids et utilisateurs chargés de LuckPerms",
+  "integrations.description.spark": "Plugin de profilage Spark",
+  "integrations.description.plan": "Plugin d'analyse des joueurs Plan",
+  "integrations.description.litebans": "Plugin de modération LiteBans",
+  "integrations.luckperms.groups": "Groupes",
+  "integrations.luckperms.groups.empty": "Aucun groupe",
+  "integrations.luckperms.groups.name": "Nom",
+  "integrations.luckperms.groups.weight": "Poids",
+  "integrations.luckperms.groups.nodes": "Nœuds",
+  "integrations.luckperms.users": "Utilisateurs chargés",
+  "integrations.luckperms.users.empty": "Aucun utilisateur chargé",
+  "integrations.luckperms.api-error": "Impossible de lire l'API LuckPerms : {0}"
 }

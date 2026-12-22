@@ -467,6 +467,44 @@ export interface ClusterServerDetail extends ClusterServer {
   players: Record<string, unknown>[] | null
 }
 
+export interface IntegrationInfo {
+  id: string
+  name: string
+  installed: boolean
+  version?: string | null
+  description?: string | null
+  website?: string | null
+  authors?: string[] | null
+  enabled?: boolean
+  loaded?: boolean
+}
+
+export interface IntegrationsResponse {
+  supported: boolean
+  integrations: IntegrationInfo[]
+}
+
+export interface LuckPermsGroupInfo {
+  name: string
+  weight?: number
+  nodes?: number
+}
+
+export interface LuckPermsUserInfo {
+  name?: string | null
+  uuid?: string | null
+  primaryGroup?: string | null
+}
+
+export interface IntegrationDetail extends IntegrationInfo {
+  data?: {
+    groups: LuckPermsGroupInfo[]
+    users: LuckPermsUserInfo[]
+    userCount: number
+  } | null
+  error?: string | null
+}
+
 export interface ClusterConfigResponse {
   enabled: boolean
   host: string

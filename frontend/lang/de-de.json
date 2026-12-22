@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "Auch auf den Hub selbst anwenden",
   "cluster.settings.mcp.apply-hub-hint": "Wenn aktiviert, folgen MCP-Schalter und Token des Hubs den Cluster-Einstellungen; MCP-Clients können sich mit /mcp auf der Hub-Adresse verbinden und die Tools aller Backend-Knoten nutzen.",
   "mcp.managed.hint.hub": "MCP wird von den Cluster-Einstellungen verwaltet: Schalter und Token folgen „Cluster-Einstellungen → MCP aktivieren“",
-  "mcp.managed.hint.node": "MCP wird von den Cluster-Einstellungen verwaltet; nutze die MCP-Konfiguration im Hub-Panel (/mcp-Endpunkt der Hub-Adresse mit demselben Zugriffstoken)"
+  "mcp.managed.hint.node": "MCP wird von den Cluster-Einstellungen verwaltet; nutze die MCP-Konfiguration im Hub-Panel (/mcp-Endpunkt der Hub-Adresse mit demselben Zugriffstoken)",
+
+  "sidebar.integrations": "Integrationen",
+  "integrations.fetch.error": "Integrationsdaten konnten nicht abgerufen werden",
+  "integrations.not-found": "Integration nicht gefunden",
+  "integrations.not-installed": "Plugin {0} nicht erkannt",
+  "integrations.not-installed.hint": "Installiere und aktiviere das Plugin, um hier seine Integrationsdaten zu sehen",
+  "integrations.enabled": "Aktiviert",
+  "integrations.disabled": "Deaktiviert",
+  "integrations.website": "Website öffnen",
+  "integrations.coming-soon": "Die Integrationsdaten dieses Plugins folgen bald",
+  "integrations.description.luckperms": "LuckPerms-Gruppen, Gewichte und geladene Benutzer anzeigen",
+  "integrations.description.spark": "Spark-Profiler-Plugin",
+  "integrations.description.plan": "Plan-Spieleranalyse-Plugin",
+  "integrations.description.litebans": "LiteBans-Moderations-Plugin",
+  "integrations.luckperms.groups": "Gruppen",
+  "integrations.luckperms.groups.empty": "Keine Gruppen",
+  "integrations.luckperms.groups.name": "Name",
+  "integrations.luckperms.groups.weight": "Gewicht",
+  "integrations.luckperms.groups.nodes": "Knoten",
+  "integrations.luckperms.users": "Geladene Benutzer",
+  "integrations.luckperms.users.empty": "Keine geladenen Benutzer",
+  "integrations.luckperms.api-error": "LuckPerms-API konnte nicht gelesen werden: {0}"
 }

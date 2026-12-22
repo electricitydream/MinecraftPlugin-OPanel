@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "허브 자체에도 적용",
   "cluster.settings.mcp.apply-hub-hint": "활성화하면 허브의 MCP 스위치와 토큰도 클러스터 설정을 따르며, MCP 클라이언트는 허브 주소의 /mcp에 연결해 모든 백엔드 노드의 도구를 사용할 수 있습니다",
   "mcp.managed.hint.hub": "MCP가 클러스터 설정으로 관리됩니다: 스위치와 토큰은 \"클러스터 설정 → MCP 활성화\"를 따릅니다",
-  "mcp.managed.hint.node": "MCP가 클러스터 설정으로 관리됩니다. 허브 패널의 MCP 설정(허브 주소의 /mcp 엔드포인트와 동일한 액세스 토큰)을 사용하세요"
+  "mcp.managed.hint.node": "MCP가 클러스터 설정으로 관리됩니다. 허브 패널의 MCP 설정(허브 주소의 /mcp 엔드포인트와 동일한 액세스 토큰)을 사용하세요",
+
+  "sidebar.integrations": "통합",
+  "integrations.fetch.error": "통합 정보를 가져오지 못했습니다",
+  "integrations.not-found": "통합을 찾을 수 없습니다",
+  "integrations.not-installed": "{0} 플러그인이 감지되지 않았습니다",
+  "integrations.not-installed.hint": "플러그인을 설치하고 활성화하면 여기에 통합 정보가 표시됩니다",
+  "integrations.enabled": "활성화됨",
+  "integrations.disabled": "비활성화됨",
+  "integrations.website": "웹사이트 열기",
+  "integrations.coming-soon": "이 플러그인의 통합 데이터는 준비 중입니다",
+  "integrations.description.luckperms": "LuckPerms 그룹, 가중치, 로드된 사용자 보기",
+  "integrations.description.spark": "Spark 프로파일러 플러그인",
+  "integrations.description.plan": "Plan 플레이어 분석 플러그인",
+  "integrations.description.litebans": "LiteBans 제재 플러그인",
+  "integrations.luckperms.groups": "그룹",
+  "integrations.luckperms.groups.empty": "그룹 없음",
+  "integrations.luckperms.groups.name": "이름",
+  "integrations.luckperms.groups.weight": "가중치",
+  "integrations.luckperms.groups.nodes": "노드 수",
+  "integrations.luckperms.users": "로드된 사용자",
+  "integrations.luckperms.users.empty": "로드된 사용자 없음",
+  "integrations.luckperms.api-error": "LuckPerms API를 읽지 못했습니다: {0}"
 }

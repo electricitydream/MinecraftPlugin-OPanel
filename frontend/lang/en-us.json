@@ -942,5 +942,27 @@
   "cluster.settings.mcp.apply-hub": "Also apply to the hub itself",
   "cluster.settings.mcp.apply-hub-hint": "When enabled, the hub's MCP switch and token follow the cluster settings; MCP clients can connect to /mcp on the hub address to use every backend node's tools.",
   "mcp.managed.hint.hub": "MCP is managed by the cluster settings: the switch and token follow \"Cluster settings -> Enable MCP\"",
-  "mcp.managed.hint.node": "MCP is managed by the cluster settings; use the MCP config from the hub panel (/mcp endpoint on the hub address with the same access token)"
+  "mcp.managed.hint.node": "MCP is managed by the cluster settings; use the MCP config from the hub panel (/mcp endpoint on the hub address with the same access token)",
+
+  "sidebar.integrations": "Integrations",
+  "integrations.fetch.error": "Failed to fetch the integration info",
+  "integrations.not-found": "Integration not found",
+  "integrations.not-installed": "{0} plugin not detected",
+  "integrations.not-installed.hint": "Install and enable the plugin to see its integration info here",
+  "integrations.enabled": "Enabled",
+  "integrations.disabled": "Disabled",
+  "integrations.website": "Open website",
+  "integrations.coming-soon": "Integration data for this plugin is coming soon",
+  "integrations.description.luckperms": "Inspect LuckPerms groups, weights and loaded users",
+  "integrations.description.spark": "Spark profiler plugin",
+  "integrations.description.plan": "Plan player analytics plugin",
+  "integrations.description.litebans": "LiteBans moderation plugin",
+  "integrations.luckperms.groups": "Groups",
+  "integrations.luckperms.groups.empty": "No groups",
+  "integrations.luckperms.groups.name": "Name",
+  "integrations.luckperms.groups.weight": "Weight",
+  "integrations.luckperms.groups.nodes": "Nodes",
+  "integrations.luckperms.users": "Loaded users",
+  "integrations.luckperms.users.empty": "No loaded users",
+  "integrations.luckperms.api-error": "Failed to read the LuckPerms API: {0}"
 }
