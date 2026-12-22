@@ -295,19 +295,28 @@ public final class VelocityServer implements OPanelServer, ProxyClusterFeature, 
     public List<OPanelPlugin> getPlugins() {
         final List<OPanelPlugin> plugins = new ArrayList<>();
         final Set<String> loadedFileNames = new HashSet<>();
+        final Path pluginsPath = getPluginsPath();
 
         for(PluginContainer container : server.getPluginManager().getPlugins()) {
             final PluginDescription desc = container.getDescription();
             if("velocity".equals(desc.getId())) continue; // the proxy itself is not a plugin
             final Optional<Path> source = desc.getSource();
-            final String fileName = source.map(path -> path.getFileName().toString()).orElse(desc.getId() +".jar");
+            final String sourceFileName = source.map(path -> path.getFileName().toString()).orElse(desc.getId() +".jar");
+            // A loaded plugin's jar may have been renamed to *.jar.disabled by the toggle
+            // endpoint. Report the actual on-disk state so the UI does not keep listing it as
+            // enabled (and sending another disable request for a file that no longer exists).
+            String fileName = sourceFileName;
+            boolean enabled = true;
+            if(!Files.exists(pluginsPath.resolve(sourceFileName))
+                    && Files.exists(pluginsPath.resolve(sourceFileName + OPanelPlugin.DISABLED_SUFFIX))) {
+                fileName = sourceFileName + OPanelPlugin.DISABLED_SUFFIX;
+                enabled = false;
+            }
             long fileSize = 0;
-            if(source.isPresent()) {
-                try {
-                    fileSize = Files.size(source.get());
-                } catch(IOException e) {
-                    // the size of the plugin file is optional
-                }
+            try {
+                fileSize = Files.size(pluginsPath.resolve(fileName));
+            } catch(IOException e) {
+                // the size of the plugin file is optional
             }
 
             plugins.add(new OPanelPlugin(
@@ -319,9 +328,11 @@ public final class VelocityServer implements OPanelServer, ProxyClusterFeature, 
                     desc.getUrl().orElse(null),
                     null,
                     fileSize,
-                    true,
+                    enabled,
                     true
             ));
+            loadedFileNames.add(sourceFileName);
+            loadedFileNames.add(sourceFileName + OPanelPlugin.DISABLED_SUFFIX);
             loadedFileNames.add(fileName);
         }
 
