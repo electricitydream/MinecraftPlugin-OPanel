@@ -7,16 +7,6 @@ import { createBuildMatrix } from "./build-matrix.mjs";
 const repositoryDir = fileURLToPath(new URL("../../", import.meta.url));
 const platformModulesFile = "platform-modules.json";
 const ignoredDirectories = [".agents/", ".claude/", ".husky/", ".idea/", ".vscode/", "images/", ".github/ISSUE_TEMPLATE/", "example-extension/"];
-const publishingFiles = new Set([
-  ".github/workflows/api-publish.yml",
-  ".github/workflows/cos-publish.yml",
-  ".github/workflows/curseforge-publish.yml",
-  ".github/workflows/modrinth-publish.yml",
-  ".github/scripts/prepare-cos-matrix.mjs",
-  ".github/scripts/prepare-cos-matrix.test.mjs",
-  ".github/scripts/prepare-modrinth-matrix.mjs",
-  ".github/scripts/prepare-modrinth-matrix.test.mjs",
-]);
 const detectionFiles = new Set([
   ".github/workflows/ci.yml",
   ".github/scripts/detect-builds.mjs",
@@ -43,7 +33,6 @@ function isIgnored(file) {
         platformModulesFile
       ].includes(file)
     )
-    || publishingFiles.has(file)
   );
 }
 
