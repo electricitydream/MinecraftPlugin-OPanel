@@ -5,13 +5,10 @@ import net.opanel.common.OPanelChunkAccessor;
 import net.opanel.common.OPanelSave;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.OPanelWorldRegion;
-import net.opanel.config.MapConfiguration;
 import net.opanel.event.EventManager;
 import net.opanel.event.EventType;
 import net.opanel.event.OPanelChunkDirtyEvent;
 import net.opanel.event.OPanelDirtyChunksFlushEvent;
-import net.opanel.storage.Storage;
-import net.opanel.storage.StorageKey;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +32,6 @@ public class MapRenderManager {
     private static final long BUNDLE_WRITE_DEBOUNCE_MS = 5000L;
 
     private final OPanel plugin;
-    private final MapConfiguration config;
     private final ExecutorService executor = Executors.newFixedThreadPool(
         Runtime.getRuntime().availableProcessors()
     );
@@ -54,7 +50,6 @@ public class MapRenderManager {
 
     public MapRenderManager(OPanel plugin) {
         this.plugin = plugin;
-        config = Storage.get().getStoredData(StorageKey.MAP_CONFIG);
     }
 
     public static long packCoord(int x, int z) {
@@ -70,7 +65,7 @@ public class MapRenderManager {
     }
 
     public void init() {
-        if(config == null || !config.enabled) return;
+        if(!plugin.getClusterManager().isMapEnabledEffective()) return;
 
         for(OPanelSave save : plugin.getServer().getSaves()) {
             if(!save.isPrimaryWorld()) continue;

@@ -9,8 +9,10 @@ import net.opanel.OPanel;
 import net.opanel.cluster.ClusterConfig;
 import net.opanel.cluster.ClusterManager;
 import net.opanel.cluster.ClusterNodeConfig;
+import net.opanel.cluster.ClusterSettings;
 import net.opanel.controller.BaseController;
 import net.opanel.exception.StorageWriteException;
+import net.opanel.utils.Utils;
 
 import java.util.HashMap;
 import java.util.Set;
@@ -214,6 +216,93 @@ public class ClusterController extends BaseController {
         }
     };
 
+    public Handler getClusterSettings = ctx -> {
+        final ClusterManager manager = plugin.getClusterManager();
+        if(!manager.isHubSupported()) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Cluster settings are only available on proxy servers.");
+            return;
+        }
+
+        final ClusterSettings doc = manager.loadClusterSettings();
+        final HashMap<String, Object> obj = new HashMap<>();
+        obj.put("configured", doc != null);
+        obj.put("connected", manager.getHubConfig().enabled && manager.isHubConnected());
+        obj.put("defaults", buildSettingsView(doc));
+        sendResponse(ctx, obj);
+    };
+
+    public Handler updateClusterSettings = ctx -> {
+        final ClusterManager manager = plugin.getClusterManager();
+        if(!manager.isHubSupported()) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Cluster settings are only available on proxy servers.");
+            return;
+        }
+        if(!manager.getHubConfig().enabled || !manager.isHubConnected()) {
+            sendResponse(ctx, HttpStatus.CONFLICT, "Cluster hub is not connected to Redis.");
+            return;
+        }
+
+        JsonObject body;
+        try {
+            body = JsonParser.parseString(ctx.body()).getAsJsonObject();
+        } catch(Exception e) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Invalid request body.");
+            return;
+        }
+
+        final ClusterSettings loaded = manager.loadClusterSettings();
+        final ClusterSettings next = loaded != null ? loaded : new ClusterSettings();
+        next.version = 1;
+
+        // MCP defaults
+        final JsonObject currentMcp = ClusterSettings.getObject(next.defaults, ClusterSettings.SECTION_MCP);
+        final JsonObject mcpView = ClusterSettings.getObject(body, "mcp");
+        Boolean mcpEnabled = ClusterSettings.getBoolean(mcpView, "enabled");
+        if(mcpEnabled == null) {
+            mcpEnabled = Boolean.TRUE.equals(ClusterSettings.getBoolean(currentMcp, "enabled"));
+        }
+        String token = ClusterSettings.getString(currentMcp, "accessToken");
+        String generatedToken = null;
+        if(Boolean.TRUE.equals(ClusterSettings.getBoolean(mcpView, "generateToken"))) {
+            generatedToken = "o-"+ Utils.generateRandomCharSequence(48, false);
+            token = generatedToken;
+        }
+        if(mcpEnabled && (token == null || token.isEmpty())) {
+            sendResponse(ctx, HttpStatus.BAD_REQUEST, "Access token is not set.");
+            return;
+        }
+        final JsonObject nextMcp = new JsonObject();
+        nextMcp.addProperty("enabled", mcpEnabled);
+        if(token != null && !token.isEmpty()) {
+            nextMcp.addProperty("accessToken", token);
+        }
+        next.defaults.add(ClusterSettings.SECTION_MCP, nextMcp);
+
+        // Map defaults
+        final JsonObject currentMap = ClusterSettings.getObject(next.defaults, ClusterSettings.SECTION_MAP);
+        final JsonObject mapView = ClusterSettings.getObject(body, "map");
+        Boolean mapEnabled = ClusterSettings.getBoolean(mapView, "enabled");
+        if(mapEnabled == null) {
+            mapEnabled = Boolean.TRUE.equals(ClusterSettings.getBoolean(currentMap, "enabled"));
+        }
+        final JsonObject nextMap = new JsonObject();
+        nextMap.addProperty("enabled", mapEnabled);
+        next.defaults.add(ClusterSettings.SECTION_MAP, nextMap);
+
+        if(!manager.saveClusterSettings(next)) {
+            sendResponse(ctx, HttpStatus.SERVICE_UNAVAILABLE, "Failed to save the cluster settings to Redis.");
+            return;
+        }
+
+        if(generatedToken != null) {
+            final HashMap<String, Object> obj = new HashMap<>();
+            obj.put("accessToken", generatedToken);
+            sendResponse(ctx, obj);
+        } else {
+            sendResponse(ctx, HttpStatus.OK);
+        }
+    };
+
     public Handler getClusterServer = ctx -> {
         final String name = ctx.pathParam("name");
         HashMap<String, Object> detail = plugin.getClusterManager().getServerDetail(name);
@@ -279,6 +368,32 @@ public class ClusterController extends BaseController {
         manager.requestRefresh(name);
         sendResponse(ctx, HttpStatus.OK);
     };
+
+    private static HashMap<String, Object> buildSettingsView(ClusterSettings doc) {
+        final JsonObject defaults = doc != null ? doc.defaults : null;
+        final JsonObject mcp = ClusterSettings.getObject(defaults, ClusterSettings.SECTION_MCP);
+        final JsonObject map = ClusterSettings.getObject(defaults, ClusterSettings.SECTION_MAP);
+
+        final String token = ClusterSettings.getString(mcp, "accessToken");
+        final HashMap<String, Object> mcpView = new HashMap<>();
+        mcpView.put("enabled", Boolean.TRUE.equals(ClusterSettings.getBoolean(mcp, "enabled")));
+        mcpView.put("tokenSet", token != null && !token.isEmpty());
+        mcpView.put("maskedToken", maskToken(token));
+
+        final HashMap<String, Object> mapView = new HashMap<>();
+        mapView.put("enabled", Boolean.TRUE.equals(ClusterSettings.getBoolean(map, "enabled")));
+
+        final HashMap<String, Object> defaultsView = new HashMap<>();
+        defaultsView.put("mcp", mcpView);
+        defaultsView.put("map", mapView);
+        return defaultsView;
+    }
+
+    private static String maskToken(String token) {
+        if(token == null || token.isEmpty()) return null;
+        if(token.length() <= 9) return "***";
+        return token.substring(0, 4) + "***" + token.substring(token.length() - 5);
+    }
 
     private JsonObject await(CompletableFuture<JsonObject> future) {
         try {

@@ -75,7 +75,7 @@ public class BeforeController extends BaseController {
                 return;
             }
 
-            McpConfiguration mcpConfig = Storage.get().getStoredData(StorageKey.MCP_CONFIG);
+            McpConfiguration mcpConfig = plugin.getClusterManager().getEffectiveMcpConfig();
             if(mcpConfig == null || !mcpConfig.enabled) {
                 sendResponse(ctx, HttpStatus.SERVICE_UNAVAILABLE, "Mcp is not enabled.");
                 ctx.skipRemainingHandlers();

@@ -37,9 +37,13 @@ public final class ClusterTransport {
     }
 
     private Jedis createClient(boolean subscriber) {
+        return createClient(subscriber, 3000);
+    }
+
+    private Jedis createClient(boolean subscriber, int connectTimeoutMs) {
         DefaultJedisClientConfig.Builder builder = DefaultJedisClientConfig.builder()
                 .resp2() // Avoid the RESP3 auto-negotiation warning on every connection
-                .connectionTimeoutMillis(3000)
+                .connectionTimeoutMillis(Math.max(200, connectTimeoutMs))
                 .socketTimeoutMillis(subscriber ? 0 : 5000)
                 .database(Math.max(0, config.database))
                 .ssl(config.ssl);
@@ -91,6 +95,47 @@ public final class ClusterTransport {
                 lastError = errorMessage(e);
                 closeQuietly(publishConnection);
                 publishConnection = null;
+            }
+        }
+    }
+
+    /** GET a string key under the configured prefix. Returns null when the key is missing or the request fails. */
+    public String get(String suffix) {
+        return get(suffix, 3000);
+    }
+
+    public String get(String suffix, int connectTimeoutMs) {
+        synchronized(publishLock) {
+            Jedis client = null;
+            try {
+                client = createClient(false, connectTimeoutMs);
+                return client.get(channelName(suffix));
+            } catch(Exception e) {
+                lastError = errorMessage(e);
+                return null;
+            } finally {
+                closeQuietly(client);
+            }
+        }
+    }
+
+    /** SET a string key under the configured prefix. Returns whether the write succeeded. */
+    public boolean set(String suffix, String value) {
+        return set(suffix, value, 3000);
+    }
+
+    public boolean set(String suffix, String value, int connectTimeoutMs) {
+        synchronized(publishLock) {
+            Jedis client = null;
+            try {
+                client = createClient(false, connectTimeoutMs);
+                client.set(channelName(suffix), value);
+                return true;
+            } catch(Exception e) {
+                lastError = errorMessage(e);
+                return false;
+            } finally {
+                closeQuietly(client);
             }
         }
     }

@@ -3,6 +3,7 @@ package net.opanel.controller.api;
 import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 import net.opanel.OPanel;
+import net.opanel.cluster.ClusterSettings;
 import net.opanel.config.McpConfiguration;
 import net.opanel.controller.BaseController;
 import net.opanel.exception.StorageWriteException;
@@ -23,12 +24,17 @@ public class McpController extends BaseController {
     }
 
     public Handler getMcpEnabled = ctx -> {
+        final McpConfiguration effective = plugin.getClusterManager().getEffectiveMcpConfig();
         HashMap<String, Object> obj = new HashMap<>();
-        obj.put("enabled", config.enabled);
+        obj.put("enabled", effective != null && effective.enabled);
         sendResponse(ctx, obj);
     };
 
     public Handler toggleMcp = ctx -> {
+        if(plugin.getClusterManager().isSectionOverridden(ClusterSettings.SECTION_MCP)) {
+            sendResponse(ctx, HttpStatus.CONFLICT, "MCP settings are managed by the cluster settings.");
+            return;
+        }
         final String enabled = ctx.queryParam("enabled");
         if(enabled == null) {
             sendResponse(ctx, HttpStatus.BAD_REQUEST, "Status is missing.");
@@ -48,6 +54,10 @@ public class McpController extends BaseController {
     };
 
     public Handler generateAccessToken = ctx -> {
+        if(plugin.getClusterManager().isSectionOverridden(ClusterSettings.SECTION_MCP)) {
+            sendResponse(ctx, HttpStatus.CONFLICT, "MCP settings are managed by the cluster settings.");
+            return;
+        }
         final String accessToken = "o-"+ Utils.generateRandomCharSequence(48, false);
         try {
             updateConfig(newConfig -> newConfig.accessToken = accessToken);
@@ -62,7 +72,8 @@ public class McpController extends BaseController {
     };
 
     public Handler getMaskedAccessToken = ctx -> {
-        String accessToken = config.accessToken;
+        final McpConfiguration effective = plugin.getClusterManager().getEffectiveMcpConfig();
+        String accessToken = effective != null ? effective.accessToken : null;
         if(accessToken == null) {
             HashMap<String, Object> obj = new HashMap<>();
             obj.put("maskedAccessToken", null);

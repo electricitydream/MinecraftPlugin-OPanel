@@ -5,6 +5,7 @@ import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 import io.javalin.validation.ValidationException;
 import net.opanel.OPanel;
+import net.opanel.cluster.ClusterSettings;
 import net.opanel.config.MapConfiguration;
 import net.opanel.controller.BaseController;
 import net.opanel.exception.StorageWriteException;
@@ -20,23 +21,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 public class MapController extends BaseController {
-    private volatile MapConfiguration config;
-    private boolean originalEnabled;
+    private Boolean originalEnabled;
 
     public MapController(OPanel plugin) {
         super(plugin);
-
-        config = Storage.get().getStoredData(StorageKey.MAP_CONFIG);
-        originalEnabled = config != null && config.enabled;
     }
 
     public Handler getMapEnabled = ctx -> {
         HashMap<String, Object> obj = new HashMap<>();
-        obj.put("enabled", config.enabled);
+        obj.put("enabled", plugin.getClusterManager().isMapEnabledEffective());
         sendResponse(ctx, obj);
     };
 
     public Handler toggleMap = ctx -> {
+        if(plugin.getClusterManager().isSectionOverridden(ClusterSettings.SECTION_MAP)) {
+            sendResponse(ctx, HttpStatus.CONFLICT, "Map rendering is managed by the cluster settings.");
+            return;
+        }
         final String enabled = ctx.queryParam("enabled");
         if(enabled == null) {
             sendResponse(ctx, HttpStatus.BAD_REQUEST, "Status is missing.");
@@ -46,13 +47,13 @@ public class MapController extends BaseController {
         try {
             updateConfig(enabled.equals("1"));
             sendResponse(ctx, HttpStatus.OK);
-        } catch (StorageWriteException e) {
+        } catch(StorageWriteException e) {
             sendStorageWriteError(ctx, e);
         }
     };
 
     public Handler getTiles = ctx -> {
-        if(!originalEnabled) {
+        if(!isOriginalEnabled()) {
             sendResponse(ctx, HttpStatus.SERVICE_UNAVAILABLE, "Map feature is not enabled.");
             return;
         }
@@ -109,10 +110,16 @@ public class MapController extends BaseController {
         sendContent(ctx, tilesData, ContentType.APPLICATION_OCTET_STREAM);
     };
 
+    private boolean isOriginalEnabled() {
+        if(originalEnabled == null) {
+            originalEnabled = plugin.getClusterManager().isMapEnabledEffective();
+        }
+        return originalEnabled;
+    }
+
     private synchronized void updateConfig(boolean enabled) throws StorageWriteException {
         MapConfiguration newConfig = new MapConfiguration(enabled);
         Storage.get().setStoredData(StorageKey.MAP_CONFIG, newConfig);
-        config = newConfig;
     }
 
     private record TileListRequestType(List<int[]> tileCoords) {}

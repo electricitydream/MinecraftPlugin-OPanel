@@ -9,6 +9,8 @@ import net.opanel.OPanel;
 import net.opanel.common.OPanelPlayer;
 import net.opanel.common.OPanelServer;
 import net.opanel.common.features.ProxyClusterFeature;
+import net.opanel.config.MapConfiguration;
+import net.opanel.config.McpConfiguration;
 import net.opanel.exception.StorageWriteException;
 import net.opanel.monitor.MonitorData;
 import net.opanel.storage.Storage;
@@ -53,6 +55,7 @@ public final class ClusterManager {
 
     private volatile ClusterConfig hubConfig;
     private volatile ClusterNodeConfig nodeConfig;
+    private volatile ClusterSettings remoteSettings;
 
     private volatile ClusterTransport hubTransport;
     private volatile ClusterTransport nodeTransport;
@@ -139,8 +142,11 @@ public final class ClusterManager {
         }
 
         final int interval = Math.max(1, config.interval);
-        nodeTransport = new ClusterTransport(config.redis, List.of("cmd:"+ nodeName), this::onNodeCommand);
+        remoteSettings = null;
+        nodeTransport = new ClusterTransport(config.redis, List.of("cmd:"+ nodeName, ClusterSettings.CHANNEL_SUFFIX), this::onNodeMessage);
         nodeTransport.start();
+        // Load the cluster settings synchronously so startup-time consumers (e.g. the map renderer) see them.
+        refreshRemoteSettings(1500);
         nodeStatusTask = scheduler.scheduleWithFixedDelay(this::publishNodeStatus, 0, interval, TimeUnit.SECONDS);
     }
 
@@ -171,6 +177,7 @@ public final class ClusterManager {
             nodeTransport.stop();
             nodeTransport = null;
         }
+        remoteSettings = null;
     }
 
     // ------------------------------------------------------------------
@@ -283,6 +290,11 @@ public final class ClusterManager {
         } catch(Exception e) {
             return null;
         }
+    }
+
+    public boolean isHubConnected() {
+        final ClusterTransport transport = hubTransport;
+        return transport != null && transport.isConnected();
     }
 
     public HashMap<String, Object> getOverview() {
@@ -418,6 +430,82 @@ public final class ClusterManager {
         return sendToNode(name, message, 5000);
     }
 
+    public CompletableFuture<JsonObject> sendChat(String name, String text) {
+        final JsonObject message = new JsonObject();
+        message.addProperty("type", "chat");
+        message.addProperty("text", text);
+        return sendToNode(name, message, 5000);
+    }
+
+    // ------------------------------------------------------------------
+    // Cluster settings document (Redis <prefix>:settings)
+    // ------------------------------------------------------------------
+
+    public ClusterSettings loadClusterSettings() {
+        final ClusterTransport transport = hubTransport;
+        if(transport == null) return null;
+        return ClusterSettings.fromJson(transport.get(ClusterSettings.CHANNEL_SUFFIX, 3000));
+    }
+
+    public boolean saveClusterSettings(ClusterSettings settings) {
+        final ClusterTransport transport = hubTransport;
+        if(transport == null) return false;
+        final String json = settings.toJson();
+        if(!transport.set(ClusterSettings.CHANNEL_SUFFIX, json, 3000)) return false;
+        transport.publish(ClusterSettings.CHANNEL_SUFFIX, json);
+        return true;
+    }
+
+    /** Merged cluster settings section for this node, or null when the node is not using cluster settings. */
+    public JsonObject getEffectiveSection(String section) {
+        final ClusterNodeConfig config = nodeConfig;
+        if(config == null || !config.enabled) return null;
+        final ClusterSettings settings = remoteSettings;
+        if(settings == null) return null;
+        return settings.sectionForNode(getNodeName(), section);
+    }
+
+    public boolean isSectionOverridden(String section) {
+        final JsonObject sectionObj = getEffectiveSection(section);
+        return sectionObj != null && sectionObj.size() > 0;
+    }
+
+    /** Effective MCP configuration: cluster settings override the local file field by field. */
+    public McpConfiguration getEffectiveMcpConfig() {
+        final McpConfiguration local = Storage.get().getStoredData(StorageKey.MCP_CONFIG);
+        final JsonObject section = getEffectiveSection(ClusterSettings.SECTION_MCP);
+        if(section == null || section.size() == 0) return local;
+
+        final Boolean enabled = ClusterSettings.getBoolean(section, "enabled");
+        final String accessToken = ClusterSettings.getString(section, "accessToken");
+        final McpConfiguration effective = new McpConfiguration(enabled != null ? enabled : (local != null && local.enabled));
+        effective.accessToken = accessToken != null ? accessToken : (local != null ? local.accessToken : null);
+        return effective;
+    }
+
+    /** Effective map rendering switch: cluster settings override the local file. */
+    public boolean isMapEnabledEffective() {
+        final JsonObject section = getEffectiveSection(ClusterSettings.SECTION_MAP);
+        if(section != null) {
+            final Boolean enabled = ClusterSettings.getBoolean(section, "enabled");
+            if(enabled != null) return enabled;
+        }
+        final MapConfiguration local = Storage.get().getStoredData(StorageKey.MAP_CONFIG);
+        return local != null && local.enabled;
+    }
+
+    private void refreshRemoteSettings(int timeoutMs) {
+        final ClusterTransport transport = nodeTransport;
+        if(transport == null) return;
+        try {
+            final String raw = transport.get(ClusterSettings.CHANNEL_SUFFIX, timeoutMs);
+            if(raw == null) return;
+            final ClusterSettings settings = ClusterSettings.fromJson(raw);
+            if(settings != null) remoteSettings = settings;
+        } catch(Exception ignored) {
+        }
+    }
+
     public void requestRefresh(String name) {
         final NodeState state = nodes.get(name);
         if(state == null || !state.connected) return;
@@ -476,6 +564,10 @@ public final class ClusterManager {
         final ClusterTransport transport = nodeTransport;
         final ClusterNodeConfig config = nodeConfig;
         if(transport == null || config == null || !config.enabled) return;
+
+        if(remoteSettings == null && transport.isConnected()) {
+            refreshRemoteSettings(1500);
+        }
 
         try {
             final OPanelServer server = plugin.getServer();
@@ -549,6 +641,18 @@ public final class ClusterManager {
         return snapshot;
     }
 
+    private void onNodeMessage(String channel, String message) {
+        final ClusterTransport transport = nodeTransport;
+        if(transport != null && channel.equals(transport.channelName(ClusterSettings.CHANNEL_SUFFIX))) {
+            final ClusterSettings settings = ClusterSettings.fromJson(message);
+            if(settings != null) {
+                remoteSettings = settings;
+            }
+            return;
+        }
+        onNodeCommand(channel, message);
+    }
+
     private void onNodeCommand(String channel, String message) {
         try {
             final JsonObject obj = JsonParser.parseString(message).getAsJsonObject();
@@ -567,6 +671,20 @@ public final class ClusterManager {
                     }
                     try {
                         plugin.getServer().sendServerCommand(command);
+                        publishNodeReply(id, true, null, null);
+                    } catch(Exception e) {
+                        publishNodeReply(id, false, clusterError(e), null);
+                    }
+                    break;
+                }
+                case "chat": {
+                    final String text = getString(obj, "text");
+                    if(text == null || text.isBlank() || text.length() > 512 || text.contains("\n") || text.contains("\r")) {
+                        publishNodeReply(id, false, "Text is invalid.", null);
+                        return;
+                    }
+                    try {
+                        plugin.getServer().sendServerChat(text);
                         publishNodeReply(id, true, null, null);
                     } catch(Exception e) {
                         publishNodeReply(id, false, clusterError(e), null);

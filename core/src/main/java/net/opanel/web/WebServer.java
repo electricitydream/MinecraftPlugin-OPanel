@@ -246,6 +246,8 @@ public class WebServer {
                 post("/config", clusterController.updateClusterConfig, PANEL_SESSION);
                 get("/node-config", clusterController.getClusterNodeConfig, PANEL_SESSION);
                 post("/node-config", clusterController.updateClusterNodeConfig, PANEL_SESSION);
+                get("/settings", clusterController.getClusterSettings, PANEL_OR_MCP);
+                post("/settings", clusterController.updateClusterSettings, PANEL_SESSION);
                 get("/servers/{name}", clusterController.getClusterServer, PANEL_OR_MCP);
                 post("/servers/{name}/command", clusterController.sendClusterCommand, PANEL_OR_MCP);
                 post("/servers/{name}/action", clusterController.sendClusterAction, PANEL_OR_MCP);
