@@ -139,12 +139,13 @@ const configurationGroupItems: SidebarItemDef[] = [
 function ItemRenderer({
   name,
   url,
+  pathname,
   icon: Icon,
   condition,
   excludedServerTypes
-}: SidebarItemDef) {
-  const pathname = usePathname();
+}: SidebarItemDef & { pathname: string }) {
   const versionCtx = useContext(VersionContext);
+  const isActive = pathname.startsWith(url);
 
   if(excludedServerTypes && excludedServerTypes.includes(serverType)) {
     return <></>;
@@ -157,10 +158,10 @@ function ItemRenderer({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={pathname.startsWith(url)}
+        isActive={isActive}
         asChild>
         <Link href={url} className="pl-2.5">
-          {pathname.startsWith(url) && <SidebarIndicator />}
+          {isActive && <SidebarIndicator />}
           <Icon />
           <span className="whitespace-nowrap">{name}</span>
         </Link>
@@ -170,6 +171,7 @@ function ItemRenderer({
 }
 
 export function AppSidebar() {
+  const pathname = usePathname();
   const extensionPages = useContext(ExtensionsContext);
   const [installedIntegrations, setInstalledIntegrations] = useState<IntegrationInfo[]>([]);
 
@@ -193,13 +195,13 @@ export function AppSidebar() {
         <Logo size={26}/>
         <h1 className={cn("m-2 text-lg text-theme font-semibold select-none group-data-[state=collapsed]:hidden", minecraftAE.className)}>OPanel</h1>
       </SidebarHeader>
-      <SidebarContent animatedHighlight className="bg-background">
+      <SidebarContent animatedHighlight pathname={pathname} className="bg-background">
         <SidebarGroup>
           <SidebarGroupLabel>{$("sidebar.server")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {serverGroupItems.map((item, i) => (
-                <ItemRenderer {...item} key={i}/>
+                <ItemRenderer {...item} pathname={pathname} key={i}/>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -209,7 +211,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {managementGroupItems.map((item, i) => (
-                <ItemRenderer {...item} key={i}/>
+                <ItemRenderer {...item} pathname={pathname} key={i}/>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -219,7 +221,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {configurationGroupItems.map((item, i) => (
-                <ItemRenderer {...item} key={i}/>
+                <ItemRenderer {...item} pathname={pathname} key={i}/>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -234,6 +236,7 @@ export function AppSidebar() {
                     key={item.id}
                     name={item.name}
                     url={`/panel/integrations/${item.id}`}
+                    pathname={pathname}
                     icon={Plug}/>
                 ))}
               </SidebarMenu>
@@ -246,7 +249,7 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 {extensionPages.map((item, i) => (
-                  <ItemRenderer {...item} icon={Box} key={i}/>
+                  <ItemRenderer {...item} pathname={pathname} icon={Box} key={i}/>
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>
