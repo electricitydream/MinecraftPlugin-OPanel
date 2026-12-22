@@ -258,6 +258,10 @@ public class WebServer {
             path("integrations", Set.of(PANEL_SESSION), () -> {
                 get("/", integrationController.listIntegrations);
                 get("{id}", integrationController.getIntegration);
+                post("/luckperms/groups", integrationController.luckPermsCreateGroup);
+                post("/luckperms/groups/delete", integrationController.luckPermsDeleteGroup);
+                post("/luckperms/nodes/add", integrationController.luckPermsAddNode);
+                post("/luckperms/nodes/remove", integrationController.luckPermsRemoveNode);
             });
             path("open-api", Set.of(PANEL_OR_MCP), () -> {
                 get("/", openAPIController.getOpenAPIEnabled);
